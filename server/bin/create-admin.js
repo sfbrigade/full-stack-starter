@@ -1,22 +1,20 @@
 #!/usr/bin/env node
 
 import '../config.js';
-import User from '#models/user.js';
-import prisma from '#prisma/client.js';
+import { auth } from '#lib/auth.js';
 
 if (process.argv.length !== 6) {
   console.log('Usage: bin/create-admin.js First Last email@address.com password');
   process.exit(1);
 }
 
-const data = {
+const body = {
   firstName: process.argv[2],
   lastName: process.argv[3],
+  name: `${process.argv[2]} ${process.argv[3]}`,
   email: process.argv[4],
+  password: process.argv[5],
   isAdmin: true,
 };
-const user = new User(data);
-await user.setPassword(process.argv[5]);
-await prisma.user.create({ data });
-await prisma.$disconnect();
+await auth.api.signUpEmail({ body });
 console.log('Done!');

@@ -20,8 +20,9 @@ import {
   Parser,
   Resolver,
 } from '@sfcivictech/prisma-fixtures';
-import { createClient } from '#prisma/client.js';
 
+import { createClient } from '#prisma/client.js';
+import { createAuth } from '#lib/auth.js';
 import s3 from '#lib/s3.js';
 import { configureMailer } from '#lib/mailer.js';
 
@@ -93,6 +94,7 @@ async function build (t) {
   // different from the production setup
   const app = await helper.build(argv, config());
   app.prisma = t.prisma;
+  app.auth = createAuth(app.prisma);
 
   // recreate the database from the template created above
   async function recreateDb () {
@@ -126,7 +128,7 @@ async function build (t) {
 }
 
 async function authenticate (app, email, password) {
-  const response = await app.inject().post('/api/auth/login').payload({
+  const response = await app.inject().post('/api/auth/sign-in/email').payload({
     email,
     password,
   });

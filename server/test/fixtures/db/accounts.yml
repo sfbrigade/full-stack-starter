@@ -1,0 +1,31 @@
+entity: Account
+resolvedFields: ['user']
+items:
+  account1:
+    id: 4921b2c9-2290-4a56-8841-e19445ffc8e8
+    user: '@user1'
+    accountId: 555740af-17e9-48a3-93b8-d5236dfd2c29
+    providerId: credential
+    password: 3a1222bd231eee2d2e14d706eecd424d:14114f10223895e9be8aae1cd2a079f8bc2639474b929864daf8d39e563c2f8173b013fec57ceddcddc2a50397649a488adeffd5e15b6ac4ec12f85264f57e02
+    createdAt: '2024-12-27T08:53:41-07:00'
+  account2:
+    id: 1af89271-c459-4b3d-974e-8e9104ea7a70
+    user: '@user2'
+    accountId: dab5dff3-360d-4dbb-98dd-1990dfb5c4c5
+    providerId: credential
+    password: 3a1222bd231eee2d2e14d706eecd424d:14114f10223895e9be8aae1cd2a079f8bc2639474b929864daf8d39e563c2f8173b013fec57ceddcddc2a50397649a488adeffd5e15b6ac4ec12f85264f57e02
+    createdAt: '2024-12-27T09:53:41-07:00'
+  account3:
+    id: 36abdfc0-bf24-429a-bd13-bd5526aaabcb
+    user: '@user3'
+    accountId: 33409349-ebd1-4c04-af14-46959188b819
+    providerId: credential
+    password: 3a1222bd231eee2d2e14d706eecd424d:14114f10223895e9be8aae1cd2a079f8bc2639474b929864daf8d39e563c2f8173b013fec57ceddcddc2a50397649a488adeffd5e15b6ac4ec12f85264f57e02
+    createdAt: '2024-12-27T09:53:41-07:00'
+  account4:
+    id: 219d6e32-132d-466d-9daf-05d908324e62
+    user: '@user4'
+    accountId: aa1fdcf6-a63c-454e-9775-2d6fd116fdb1
+    providerId: credential
+    password: 3a1222bd231eee2d2e14d706eecd424d:14114f10223895e9be8aae1cd2a079f8bc2639474b929864daf8d39e563c2f8173b013fec57ceddcddc2a50397649a488adeffd5e15b6ac4ec12f85264f57e02
+    createdAt: '2024-12-27T09:53:41-07:00'

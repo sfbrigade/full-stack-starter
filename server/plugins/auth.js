@@ -1,34 +1,36 @@
+import { fromNodeHeaders } from 'better-auth/node';
+import fastifyCors from '@fastify/cors';
 import fp from 'fastify-plugin';
 import { StatusCodes } from 'http-status-codes';
 
-import User from '#models/user.js';
+import { auth } from '#lib/auth.js';
 
 export default fp(async function (fastify) {
-  // set up secure encrypted cookie-based sessions
-  await fastify.register(import('@fastify/secure-session'), {
-    key: Buffer.from(process.env.SESSION_SECRET, 'hex'),
-    cookie: {
-      path: '/',
-      httpOnly: true,
-      sameSite: true,
-      secure: process.env.BASE_URL?.startsWith('https'),
-    },
+  // Configure CORS policies
+  fastify.register(fastifyCors, {
+    origin: process.env.BASE_URL,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'X-Requested-With'
+    ],
+    credentials: true,
+    maxAge: 86400
   });
-  // add a user object reference to the request instance
+  // Mount authentication handler after CORS registration
+
+  fastify.decorate('auth', auth);
+  // add a session and user object reference to the request instance
+  fastify.decorateRequest('session', null);
   fastify.decorateRequest('user', null);
   // add a hook to check for a signed in user on every request
   fastify.addHook('onRequest', async (request) => {
-    // first check cookie-based session
-    const id = request.session.get('userId');
-    if (id) {
-      const data = await fastify.prisma.user.findUnique({ where: { id } });
-      if (data) {
-        request.user = new User(data);
-      } else {
-        // session data is invalid, delete
-        request.session.delete();
-      }
-    }
+    const session = await fastify.auth.api.getSession({
+      headers: fromNodeHeaders(request.headers),
+    });
+    request.session = session;
+    request.user = session?.user;
   });
 
   const requireUser = (isAdmin) => {
