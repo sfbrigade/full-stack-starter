@@ -7,54 +7,37 @@ import { authenticate, build } from '#test/helper.js';
 
 test('/api/auth', async (t) => {
   const app = await build(t);
-  const { prisma } = app;
-  /*
-  await t.test('POST /register', async (t) => {
+
+  await t.test('POST /sign-up/email', async (t) => {
     await t.test('registers a new User', async () => {
-      const response = await app.inject().post('/api/auth/register').payload({
+      const response = await app.inject().post('/api/auth/sign-up/email').payload({
         firstName: 'Normal',
         lastName: 'Person',
         email: 'normal.person@test.com',
-        password: 'Abcd1234!',
+        password: 'Abcd1234!'
       });
-      assert.deepStrictEqual(response.statusCode, StatusCodes.CREATED);
+      assert.deepStrictEqual(response.statusCode, StatusCodes.OK);
 
       const data = JSON.parse(response.body);
-      const { id, createdAt, updatedAt } = data;
+      const { id, createdAt, updatedAt } = data.user;
       assert.ok(id);
-      assert.deepStrictEqual(data, {
+      assert.deepStrictEqual(data.user, {
         id,
         firstName: 'Normal',
         lastName: 'Person',
+        name: 'Normal Person',
         email: 'normal.person@test.com',
+        emailVerified: false,
         isAdmin: false,
-        picture: null,
-        pictureUrl: null,
+        image: null,
         createdAt,
         updatedAt,
         deactivatedAt: null,
       });
     });
 
-    await t.test('registers a new user from an invite', async () => {
-      const response = await app.inject().post('/api/auth/register').payload({
-        firstName: 'Invited',
-        lastName: 'User',
-        email: 'invited.user@test.com',
-        password: 'Abcd1234!',
-        inviteId: '7d7c61a6-55ac-4bad-8c8c-5d3aaaa1c5de',
-      });
-      assert.deepStrictEqual(response.statusCode, StatusCodes.CREATED);
-
-      const data = JSON.parse(response.body);
-
-      const inviteData = await prisma.invite.findUnique({ where: { id: '7d7c61a6-55ac-4bad-8c8c-5d3aaaa1c5de' } });
-      assert.ok(inviteData.acceptedAt);
-      assert.deepStrictEqual(inviteData.acceptedById, data.id);
-    });
-
     await t.test('validates required fields', async () => {
-      const response = await app.inject().post('/api/auth/register').payload({
+      const response = await app.inject().post('/api/auth/sign-up/email').payload({
         firstName: '',
         lastName: '',
         email: '',
@@ -64,7 +47,7 @@ test('/api/auth', async (t) => {
 
       const error = JSON.parse(response.body);
       assert.deepStrictEqual(error.statusCode, StatusCodes.UNPROCESSABLE_ENTITY);
-      assert.deepStrictEqual(error.errors.length, 5);
+      assert.deepStrictEqual(error.errors.length, 4);
       assert.ok(
         find(error.errors, {
           path: 'firstName',
@@ -89,16 +72,10 @@ test('/api/auth', async (t) => {
           message: 'Password must be at least 8 characters long',
         })
       );
-      assert.ok(
-        find(error.errors, {
-          path: 'password',
-          message: 'Password must include uppercase, lowercase, number, and special characters',
-        })
-      );
     });
 
     await t.test('validates email is not already registered', async () => {
-      const response = await app.inject().post('/api/auth/register').payload({
+      const response = await app.inject().post('/api/auth/sign-up/email').payload({
         firstName: 'Normal',
         lastName: 'Person',
         email: 'regular.user@test.com',
@@ -117,7 +94,7 @@ test('/api/auth', async (t) => {
       );
     });
   });
-*/
+
   await t.test('POST /sign-in/email', async (t) => {
     await t.test('returns unauthorized for email that is not registered', async (t) => {
       const response = await app.inject().post('/api/auth/sign-in/email').payload({
@@ -174,14 +151,13 @@ test('/api/auth', async (t) => {
       });
     });
   });
-/*
-  await t.test('DELETE /logout', async (t) => {
+
+  await t.test('POST /sign-out', async (t) => {
     await t.test('returns ok and clears the session cookie', async (t) => {
-      const headers = await authenticate(app, 'regular.user@test.com', 'test');
-      const response = await app.inject().delete('/api/auth/logout').headers(headers);
+      const headers = await authenticate(app, 'regular.user@test.com', 'abcd1234');
+      const response = await app.inject().post('/api/auth/sign-out').headers(headers);
       assert.deepStrictEqual(response.statusCode, StatusCodes.OK);
-      assert.ok(response.headers['set-cookie'].includes('session=;'));
+      assert.ok(response.headers['set-cookie'].find((cookie) => cookie.includes('better-auth.session_token=;')));
     });
   });
-  */
 });

@@ -4,6 +4,7 @@ import fp from 'fastify-plugin';
 import { StatusCodes } from 'http-status-codes';
 
 import { auth } from '#lib/auth.js';
+import { User } from '#models/user.js';
 
 export default fp(async function (fastify) {
   // Configure CORS policies
@@ -30,7 +31,7 @@ export default fp(async function (fastify) {
       headers: fromNodeHeaders(request.headers),
     });
     request.session = session;
-    request.user = session?.user;
+    request.user = session?.user ? new User(session.user) : undefined;
   });
 
   const requireUser = (isAdmin) => {

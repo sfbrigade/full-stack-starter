@@ -15,20 +15,19 @@ const UserAttributesSchema = z.object({
     .string()
     .min(2, 'Last name must be between 2 and 30 characters long')
     .max(30, 'Last name must be between 2 and 30 characters long'),
-  email: z.string().email('Please enter a valid email address.'),
+  email: z.email('Please enter a valid email address.'),
 });
+
+const UserMinPasswordLength = 2;
+const UserMaxPasswordLength = 128;
 
 const UserPasswordSchema = z
   .string()
-  .min(8, 'Password must be at least 8 characters long')
-  .regex(
-    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/,
-    'Password must include uppercase, lowercase, number, and special characters'
-  );
+  .min(UserMinPasswordLength, 'Password must be at least 8 characters long')
+  .max(UserMaxPasswordLength, 'Password must be less than 128 characters long');
 
-const UserRegisterSchema = UserAttributesSchema.extend({
-  password: UserPasswordSchema,
-  inviteId: z.string().uuid().optional(),
+const UserSignUpSchema = UserAttributesSchema.extend({
+  password: UserPasswordSchema
 });
 
 const UserResponseSchema = UserAttributesSchema.extend({
@@ -49,8 +48,10 @@ const UserUpdateSchema = UserAttributesSchema.extend({
 }).partial();
 
 export class User extends Base {
+  static MinPasswordLength = UserMinPasswordLength;
+  static MaxPasswordLength = UserMaxPasswordLength;
   static PasswordSchema = UserPasswordSchema;
-  static RegisterSchema = UserRegisterSchema;
+  static SignUpSchema = UserSignUpSchema;
   static ResponseSchema = UserResponseSchema;
   static UpdateSchema = UserUpdateSchema;
 

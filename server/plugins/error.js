@@ -14,7 +14,7 @@ export default fp(async (fastify) => {
       message: z.string()
     })),
   }));
-  fastify.setErrorHandler(function (error, request, reply) {
+  fastify.setErrorHandler(function (error, _, reply) {
     if (error.validation) {
       return reply.status(StatusCodes.UNPROCESSABLE_ENTITY).send({
         statusCode: StatusCodes.UNPROCESSABLE_ENTITY,

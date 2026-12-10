@@ -137,6 +137,7 @@ async function authenticate (app, email, password) {
   }
   // send back headers needed to authenticate
   return {
+    origin: process.env.BASE_URL,
     cookie: response.headers['set-cookie']
       ?.split(';')
       .map((t) => t.trim())[0],
