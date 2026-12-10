@@ -49,12 +49,15 @@ export function createAuth (prisma) {
     verification: {
       modelName: 'Verification'
     },
+    // Throw errors encountered in API so default Fastify error handler can handle
     onAPIError: {
       throw: true
     },
+    // Hooks for custom logic
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
         if (ctx.path === '/sign-up/email') {
+          // Perform our own sign up validation and return our standard Fastify payloiad
           const result = User.SignUpSchema.safeParse(ctx.body);
           if (result.success) {
             const { firstName, lastName, email } = ctx.body;
@@ -76,6 +79,7 @@ export function createAuth (prisma) {
           error.validation = result.error.issues.map((issue) => ({ params: { issue } }));
           throw error;
         } else if (ctx.path === '/sign-in/email') {
+          // Support blocking log in from deactivated users
           const result = await ctx.context.internalAdapter.findUserByEmail(ctx.body?.email ?? '');
           if (result?.user.deactivatedAt) {
             // Hash password to prevent timing attacks from revealing valid email addresses
@@ -85,6 +89,13 @@ export function createAuth (prisma) {
               message: 'Account is deactivated',
             });
           }
+        } else if (ctx.path === '/reset-password') {
+          const result = User.PasswordSchema.safeParse(ctx.body?.newPassword ?? '');
+          if (!result.success) {
+            const error = Fastify.errorCodes.FST_ERR_VALIDATION();
+            error.validation = result.error.issues.map((issue) => ({ params: { issue: { ...issue, path: ['password'] } } }));
+            throw error;
+          }
         }
       }),
     },
@@ -93,7 +104,12 @@ export function createAuth (prisma) {
       process.env.BETTER_AUTH_URL
     ],
     emailAndPassword: {
-      enabled: true
+      enabled: true,
+      revokeSessionsOnPasswordReset: true,
+      sendResetPassword: async ({ user: data, url }) => {
+        const user = new User(data);
+        user.sendPasswordResetEmail(url);
+      }
     }
   });
 }

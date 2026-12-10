@@ -1,5 +1,3 @@
-import bcrypt from 'bcrypt';
-import crypto from 'crypto';
 import { z } from 'zod';
 
 import Base from './base.js';
@@ -18,7 +16,7 @@ const UserAttributesSchema = z.object({
   email: z.email('Please enter a valid email address.'),
 });
 
-const UserMinPasswordLength = 2;
+const UserMinPasswordLength = 8;
 const UserMaxPasswordLength = 128;
 
 const UserPasswordSchema = z
@@ -59,16 +57,12 @@ export class User extends Base {
     super(Prisma.UserScalarFieldEnum, data);
   }
 
-  get pictureUrl () {
-    return this.getAssetUrl('picture');
+  get imageUrl () {
+    return this.getAssetUrl('image');
   }
 
   get isActive () {
     return !this.deactivatedAt;
-  }
-
-  get isPasswordResetTokenValid () {
-    return new Date() <= new Date(this.passwordResetExpiresAt);
   }
 
   get fullNameAndEmail () {
@@ -77,13 +71,8 @@ export class User extends Base {
       .replace(/ {2,}/g, ' ');
   }
 
-  generatePasswordResetToken () {
-    this.passwordResetToken = crypto.randomUUID();
-  }
-
-  async sendPasswordResetEmail () {
+  async sendPasswordResetEmail (url) {
     const { firstName } = this;
-    const url = `${process.env.BASE_URL}/passwords/reset/${this.passwordResetToken}`;
     return mailer.send({
       message: {
         to: this.fullNameAndEmail,
@@ -94,14 +83,6 @@ export class User extends Base {
         url,
       },
     });
-  }
-
-  async setPassword (password) {
-    this.hashedPassword = await bcrypt.hash(password, 10);
-  }
-
-  async comparePassword (password) {
-    return bcrypt.compare(password, this.hashedPassword);
   }
 }
 

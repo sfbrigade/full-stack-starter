@@ -166,5 +166,6 @@ export {
   build,
   config,
   nodemailerMock,
+  sleep,
   upload,
 };
