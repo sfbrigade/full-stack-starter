@@ -25,9 +25,6 @@ model User {
   createdAt              DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt              DateTime  @updatedAt @db.Timestamptz(3)
   deactivatedAt          DateTime? @db.Timestamptz(3)
-  createdInvites         Invite[]  @relation("CreatedByUser")
-  acceptedInvites        Invite[]  @relation("AcceptedByUser")
-  revokedInvites         Invite[]  @relation("RevokedByUser")
   sessions               Session[]
   accounts               Account[]
 }
@@ -74,22 +71,4 @@ model Verification {
   updatedAt  DateTime @db.Timestamptz(3)
 
   @@index([identifier])
-}
-
-model Invite {
-  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  firstName    String
-  lastName     String?
-  email        String    @db.Citext
-  message      String?
-  updatedAt    DateTime  @updatedAt
-  createdAt    DateTime  @default(now())
-  createdBy    User      @relation("CreatedByUser", fields: [createdById], references: [id])
-  createdById  String    @db.Uuid
-  acceptedAt   DateTime?
-  acceptedBy   User?     @relation("AcceptedByUser", fields: [acceptedById], references: [id])
-  acceptedById String?   @db.Uuid
-  revokedAt    DateTime?
-  revokedBy    User?     @relation("RevokedByUser", fields: [revokedById], references: [id])
-  revokedById  String?   @db.Uuid
 }

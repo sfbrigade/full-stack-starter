@@ -5,9 +5,19 @@
   - You are about to drop the column `passwordResetExpiresAt` on the `User` table. All the data in the column will be lost.
   - You are about to drop the column `passwordResetToken` on the `User` table. All the data in the column will be lost.
   - You are about to drop the column `picture` on the `User` table. All the data in the column will be lost.
+  - You are about to drop the `Invite` table. If the table is not empty, all the data it contains will be lost.
   - Added the required column `name` to the `User` table without a default value. This is not possible if the table is not empty.
 
 */
+-- DropForeignKey
+ALTER TABLE "Invite" DROP CONSTRAINT "Invite_acceptedById_fkey";
+
+-- DropForeignKey
+ALTER TABLE "Invite" DROP CONSTRAINT "Invite_createdById_fkey";
+
+-- DropForeignKey
+ALTER TABLE "Invite" DROP CONSTRAINT "Invite_revokedById_fkey";
+
 -- DropIndex
 DROP INDEX "User_passwordResetToken_key";
 
@@ -22,6 +32,9 @@ ADD COLUMN     "name" TEXT NOT NULL,
 ALTER COLUMN "deactivatedAt" SET DATA TYPE TIMESTAMPTZ(3),
 ALTER COLUMN "updatedAt" SET DATA TYPE TIMESTAMPTZ(3),
 ALTER COLUMN "createdAt" SET DATA TYPE TIMESTAMPTZ(3);
+
+-- DropTable
+DROP TABLE "Invite";
 
 -- CreateTable
 CREATE TABLE "Session" (

@@ -8,8 +8,8 @@ import User from '#models/user.js';
 
 test('/api/users', async (t) => {
   const app = await build(t);
-  const adminHeaders = await authenticate(app, 'admin.user@test.com', 'test');
-  const userHeaders = await authenticate(app, 'regular.user@test.com', 'test');
+  const adminHeaders = await authenticate(app, 'admin.user@test.com', 'abcd1234');
+  const userHeaders = await authenticate(app, 'regular.user@test.com', 'abcd1234');
   const { prisma } = app;
 
   await t.test('GET /', async (t) => {
