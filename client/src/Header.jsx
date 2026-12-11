@@ -6,9 +6,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import Api from './Api';
 import { useAuthContext } from './AuthContext';
+import { useStaticContext } from './StaticContext';
 
 function Header ({ opened, close, toggle }) {
   const navigate = useNavigate();
+  const staticContext = useStaticContext();
   const { user, setUser } = useAuthContext();
   const queryClient = useQueryClient();
 
@@ -39,7 +41,7 @@ function Header ({ opened, close, toggle }) {
     <Container h='100%'>
       <Group h='100%' align='center' justify='space-between'>
         <Link to='/' onClick={close}>
-          <Title size='xl'>Full Stack Starter</Title>
+          <Title size='xl'>staticContext?.env?.VITE_SITE_TITLE</Title>
         </Link>
         <Group visibleFrom='sm' gap='xl'>
           <Anchor component={NavLink} aria-current='page' to='/' onClick={close}>
