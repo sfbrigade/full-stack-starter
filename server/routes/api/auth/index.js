@@ -4,6 +4,9 @@ export default async function (fastify) {
   fastify.route({
     method: ['GET', 'POST'],
     url: '/*',
+    schema: {
+      description: `Better Auth API endpoints. In the upper left corner, switch from ${process.env.VITE_SITE_TITLE} to Better Auth for documentation.`
+    },
     async handler (request, reply) {
       // Construct request URL
       const url = new URL(request.url, `http://${request.headers.host}`);

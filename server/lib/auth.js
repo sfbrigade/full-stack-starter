@@ -1,6 +1,7 @@
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { createAuthMiddleware, APIError } from 'better-auth/api';
+import { openAPI } from 'better-auth/plugins';
 import Fastify from 'fastify';
 
 import { prisma } from '#prisma/client.js';
@@ -18,7 +19,7 @@ export function createAuth (prisma) {
     database: prismaAdapter(prisma, {
       provider: 'postgresql'
     }),
-    // Adjust model names to Prisma conventions
+    // Adjust core model names to Prisma conventions
     user: {
       modelName: 'User',
       additionalFields: {
@@ -90,6 +91,7 @@ export function createAuth (prisma) {
             });
           }
         } else if (ctx.path === '/reset-password') {
+          // Perform our own password validation
           const result = User.PasswordSchema.safeParse(ctx.body?.newPassword ?? '');
           if (!result.success) {
             const error = Fastify.errorCodes.FST_ERR_VALIDATION();
@@ -99,10 +101,12 @@ export function createAuth (prisma) {
         }
       }),
     },
+    // Origin configuration for security
     trustedOrigins: [
       process.env.BASE_URL,
       process.env.BETTER_AUTH_URL
     ],
+    // Base email/password credential support
     emailAndPassword: {
       enabled: true,
       revokeSessionsOnPasswordReset: true,
@@ -110,7 +114,11 @@ export function createAuth (prisma) {
         const user = new User(data);
         user.sendPasswordResetEmail(url);
       }
-    }
+    },
+    // Additional plug-ins config
+    plugins: [
+      openAPI()
+    ]
   });
 }
 

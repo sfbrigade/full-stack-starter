@@ -45,5 +45,17 @@ export default fp(async (fastify) => {
   });
   await fastify.register(scalar, {
     routePrefix: '/api/reference',
+    configuration: {
+      sources: [
+        {
+          url: '/api/reference/openapi.json',
+          title: 'Full Stack Starter'
+        },
+        {
+          url: '/api/auth/open-api/generate-schema',
+          title: 'Better Auth'
+        }
+      ]
+    }
   });
 });
