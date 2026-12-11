@@ -26,37 +26,6 @@ test('/api/users', async (t) => {
     });
   });
 
-  await t.test('GET /me', async (t) => {
-    await t.test('returns no content when unauthenticated', async (t) => {
-      const response = await app.inject({
-        url: '/api/users/me'
-      });
-      assert.deepStrictEqual(response.statusCode, StatusCodes.NO_CONTENT);
-    });
-
-    await t.test('returns user data when authenticated', async (t) => {
-      const response = await app.inject({
-        url: '/api/users/me'
-      }).headers(adminHeaders);
-      assert.deepStrictEqual(response.statusCode, StatusCodes.OK);
-
-      const data = JSON.parse(response.body);
-      const { updatedAt } = data;
-      assert.deepStrictEqual(data, {
-        id: '555740af-17e9-48a3-93b8-d5236dfd2c29',
-        firstName: 'Admin',
-        lastName: 'User',
-        email: 'admin.user@test.com',
-        isAdmin: true,
-        picture: null,
-        pictureUrl: null,
-        createdAt: '2024-12-27T15:53:41.000Z',
-        updatedAt,
-        deactivatedAt: null
-      });
-    });
-  });
-
   await t.test('GET /:id', async (t) => {
     await t.test('returns a User by its id', async (t) => {
       const response = await app.inject({

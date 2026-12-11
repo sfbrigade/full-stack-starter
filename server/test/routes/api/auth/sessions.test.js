@@ -64,6 +64,42 @@ test('/api/auth', async (t) => {
     });
   });
 
+  await t.test('GET /get-session', async (t) => {
+    await t.test('returns no content when unauthenticated', async (t) => {
+      const response = await app.inject({
+        url: '/api/auth/get-session'
+      });
+      assert.deepStrictEqual(response.statusCode, StatusCodes.OK);
+
+      const data = JSON.parse(response.body);
+      assert.deepStrictEqual(data, null);
+    });
+
+    await t.test('returns user data when authenticated', async (t) => {
+      const adminHeaders = await authenticate(app, 'admin.user@test.com', 'abcd1234');
+      const response = await app.inject({
+        url: '/api/auth/get-session'
+      }).headers(adminHeaders);
+      assert.deepStrictEqual(response.statusCode, StatusCodes.OK);
+
+      const data = JSON.parse(response.body);
+      const { user: { updatedAt } } = data;
+      assert.deepStrictEqual(data.user, {
+        id: '555740af-17e9-48a3-93b8-d5236dfd2c29',
+        firstName: 'Admin',
+        lastName: 'User',
+        name: 'Admin User',
+        email: 'admin.user@test.com',
+        emailVerified: true,
+        isAdmin: true,
+        image: null,
+        createdAt: '2024-12-27T15:53:41.000Z',
+        updatedAt,
+        deactivatedAt: null
+      });
+    });
+  });
+
   await t.test('POST /sign-out', async (t) => {
     await t.test('returns ok and clears the session cookie', async (t) => {
       const headers = await authenticate(app, 'regular.user@test.com', 'abcd1234');

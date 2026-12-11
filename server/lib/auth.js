@@ -90,8 +90,21 @@ export function createAuth (prisma) {
               message: 'Account is deactivated',
             });
           }
+        } else if (ctx.path === '/update-user') {
+          // Perform our own user attribute validation and return our standard Fastify payload
+          const result = User.AttributesSchema.safeParse(ctx.body);
+          if (result.success) {
+            const { firstName, lastName, name } = ctx.body;
+            if (!name) {
+              return { context: { body: { ...ctx.body, name: `${firstName} ${lastName}`.trim() } } };
+            }
+            return;
+          }
+          const error = Fastify.errorCodes.FST_ERR_VALIDATION();
+          error.validation = result.error.issues.map((issue) => ({ params: { issue } }));
+          throw error;
         } else if (ctx.path === '/reset-password') {
-          // Perform our own password validation
+          // Perform our own password validation and return our standard Fastify payload
           const result = User.PasswordSchema.safeParse(ctx.body?.newPassword ?? '');
           if (!result.success) {
             const error = Fastify.errorCodes.FST_ERR_VALIDATION();

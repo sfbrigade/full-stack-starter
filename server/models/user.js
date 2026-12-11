@@ -13,7 +13,10 @@ const UserAttributesSchema = z.object({
     .string()
     .min(2, 'Last name must be between 2 and 30 characters long')
     .max(30, 'Last name must be between 2 and 30 characters long'),
-  email: z.email('Please enter a valid email address.'),
+  name: z
+    .string()
+    .optional(),
+  image: z.string().optional().nullable(),
 });
 
 const UserMinPasswordLength = 8;
@@ -25,33 +28,26 @@ const UserPasswordSchema = z
   .max(UserMaxPasswordLength, 'Password must be less than 128 characters long');
 
 const UserSignUpSchema = UserAttributesSchema.extend({
+  email: z.email('Please enter a valid email address.'),
   password: UserPasswordSchema
 });
 
 const UserResponseSchema = UserAttributesSchema.extend({
-  id: z.string().uuid(),
-  picture: z.string().nullable(),
-  pictureUrl: z.string().nullable(),
+  id: z.uuid(),
+  email: z.email('Please enter a valid email address.'),
   isAdmin: z.boolean(),
   createdAt: z.coerce.date(),
   updatedAt: z.coerce.date(),
   deactivatedAt: z.coerce.date().nullable(),
 });
 
-const UserUpdateSchema = UserAttributesSchema.extend({
-  password: UserPasswordSchema.or(z.literal('')),
-  picture: z.string().nullable(),
-  isAdmin: z.boolean(),
-  deactivatedAt: z.coerce.date().nullable(),
-}).partial();
-
 export class User extends Base {
+  static AttributesSchema = UserAttributesSchema;
   static MinPasswordLength = UserMinPasswordLength;
   static MaxPasswordLength = UserMaxPasswordLength;
   static PasswordSchema = UserPasswordSchema;
   static SignUpSchema = UserSignUpSchema;
   static ResponseSchema = UserResponseSchema;
-  static UpdateSchema = UserUpdateSchema;
 
   constructor (data) {
     super(Prisma.UserScalarFieldEnum, data);
