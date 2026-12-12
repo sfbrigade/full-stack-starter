@@ -7,7 +7,7 @@ items:
     name: Admin User
     email: admin.user@test.com
     emailVerified: true
-    isAdmin: true
+    role: admin
     createdAt: '2024-12-27T08:53:41-07:00'
   user2:
     id: dab5dff3-360d-4dbb-98dd-1990dfb5c4c5
@@ -15,7 +15,6 @@ items:
     lastName: User
     name: Regular User
     email: regular.user@test.com    
-    isAdmin: false
     createdAt: '2024-12-27T09:53:41-07:00'
   user3:
     id: 33409349-ebd1-4c04-af14-46959188b819
@@ -23,14 +22,12 @@ items:
     lastName: User
     name: Deactivated User
     email: deactivated.user@test.com
-    isAdmin: false
+    banned: true
     createdAt: '2024-12-27T09:53:41-07:00'
-    deactivatedAt: '2024-12-27T09:53:41-07:00'
   user4:
     id: aa1fdcf6-a63c-454e-9775-2d6fd116fdb1
     firstName: Another
     lastName: User
     name: Another User
     email: another.user@test.com
-    isAdmin: false
     createdAt: '2024-12-27T09:53:41-07:00'

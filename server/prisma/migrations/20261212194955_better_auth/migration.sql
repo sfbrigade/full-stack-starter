@@ -1,7 +1,9 @@
 /*
   Warnings:
 
+  - You are about to drop the column `deactivatedAt` on the `User` table. All the data in the column will be lost.
   - You are about to drop the column `hashedPassword` on the `User` table. All the data in the column will be lost.
+  - You are about to drop the column `isAdmin` on the `User` table. All the data in the column will be lost.
   - You are about to drop the column `passwordResetExpiresAt` on the `User` table. All the data in the column will be lost.
   - You are about to drop the column `passwordResetToken` on the `User` table. All the data in the column will be lost.
   - You are about to drop the column `picture` on the `User` table. All the data in the column will be lost.
@@ -22,14 +24,19 @@ ALTER TABLE "Invite" DROP CONSTRAINT "Invite_revokedById_fkey";
 DROP INDEX "User_passwordResetToken_key";
 
 -- AlterTable
-ALTER TABLE "User" DROP COLUMN "hashedPassword",
+ALTER TABLE "User" DROP COLUMN "deactivatedAt",
+DROP COLUMN "hashedPassword",
+DROP COLUMN "isAdmin",
 DROP COLUMN "passwordResetExpiresAt",
 DROP COLUMN "passwordResetToken",
 DROP COLUMN "picture",
+ADD COLUMN     "banExpires" TIMESTAMPTZ(3),
+ADD COLUMN     "banReason" TEXT,
+ADD COLUMN     "banned" BOOLEAN NOT NULL DEFAULT false,
 ADD COLUMN     "emailVerified" BOOLEAN NOT NULL DEFAULT false,
 ADD COLUMN     "image" TEXT,
 ADD COLUMN     "name" TEXT NOT NULL,
-ALTER COLUMN "deactivatedAt" SET DATA TYPE TIMESTAMPTZ(3),
+ADD COLUMN     "role" TEXT NOT NULL DEFAULT 'user',
 ALTER COLUMN "updatedAt" SET DATA TYPE TIMESTAMPTZ(3),
 ALTER COLUMN "createdAt" SET DATA TYPE TIMESTAMPTZ(3);
 
@@ -44,6 +51,7 @@ CREATE TABLE "Session" (
     "expiresAt" TIMESTAMPTZ(3) NOT NULL,
     "ipAddress" TEXT,
     "userAgent" TEXT,
+    "impersonatedBy" TEXT,
     "createdAt" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMPTZ(3) NOT NULL,
 

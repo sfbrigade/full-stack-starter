@@ -1,7 +1,7 @@
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
-import { createAuthMiddleware, getSessionFromCtx, APIError } from 'better-auth/api';
-import { customSession, openAPI } from 'better-auth/plugins';
+import { createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
+import { admin, customSession, openAPI } from 'better-auth/plugins';
 import Fastify from 'fastify';
 
 import { prisma } from '#prisma/client.js';
@@ -30,14 +30,6 @@ export function createAuth (prisma) {
         lastName: {
           type: 'string',
           required: true
-        },
-        isAdmin: {
-          type: 'boolean',
-          input: false
-        },
-        deactivatedAt: {
-          type: 'date',
-          input: false
         }
       }
     },
@@ -79,17 +71,6 @@ export function createAuth (prisma) {
           const error = Fastify.errorCodes.FST_ERR_VALIDATION();
           error.validation = result.error.issues.map((issue) => ({ params: { issue } }));
           throw error;
-        } else if (ctx.path === '/sign-in/email') {
-          // Support blocking log in from deactivated users
-          const result = await ctx.context.internalAdapter.findUserByEmail(ctx.body?.email ?? '');
-          if (result?.user.deactivatedAt) {
-            // Hash password to prevent timing attacks from revealing valid email addresses
-            // By hashing passwords for invalid emails, we ensure consistent response times
-            await ctx.context.password.hash(ctx.body?.password ?? '');
-            throw APIError.from('UNAUTHORIZED', {
-              message: 'Account is deactivated',
-            });
-          }
         } else if (ctx.path === '/update-user') {
           // Perform our own user attribute validation and return our standard Fastify payload
           const result = User.UpdateSchema.safeParse(ctx.body);
@@ -119,7 +100,14 @@ export function createAuth (prisma) {
         }
       }),
       after: createAuthMiddleware(async (ctx) => {
-        if (ctx.path === '/update-user') {
+        if (ctx.path === '/sign-up/email' || ctx.path === '/sign-in/email') {
+          if (ctx.context.returned?.user) {
+            return ctx.json({
+              ...ctx.context.returned,
+              user: User.ResponseSchema.parse(new User(ctx.context.returned.user))
+            });
+          }
+        } else if (ctx.path === '/update-user') {
           if (ctx.context.returned?.status) {
             // If the image has changed, make sure the asset is handled
             if ('image' in ctx.body) {
@@ -145,6 +133,7 @@ export function createAuth (prisma) {
     },
     // Additional plug-ins config
     plugins: [
+      admin(),
       openAPI()
     ]
   };

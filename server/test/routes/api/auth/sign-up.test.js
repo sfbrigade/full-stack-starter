@@ -28,11 +28,14 @@ test('/api/auth', async (t) => {
         name: 'Normal Person',
         email: 'normal.person@test.com',
         emailVerified: false,
-        isAdmin: false,
         image: null,
+        imageUrl: null,
+        role: 'user',
+        banned: false,
+        banReason: null,
+        banExpires: null,
         createdAt,
-        updatedAt,
-        deactivatedAt: null,
+        updatedAt
       });
     });
 

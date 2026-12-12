@@ -14,31 +14,34 @@ datasource db {
 }
 
 model User {
-  id                     String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  firstName              String
-  lastName               String
-  name                   String
-  email                  String    @unique @db.Citext
-  emailVerified          Boolean   @default(false)
-  image                  String?
-  isAdmin                Boolean   @default(false)
-  createdAt              DateTime  @default(now()) @db.Timestamptz(3)
-  updatedAt              DateTime  @updatedAt @db.Timestamptz(3)
-  deactivatedAt          DateTime? @db.Timestamptz(3)
-  sessions               Session[]
-  accounts               Account[]
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  firstName     String
+  lastName      String
+  name          String
+  email         String    @unique @db.Citext
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @db.Timestamptz(3)
+  role          String    @default("user")
+  banned        Boolean   @default(false)
+  banReason     String?
+  banExpires    DateTime? @db.Timestamptz(3)
+  sessions      Session[]
+  accounts      Account[]
 }
 
 model Session {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  user      User     @relation(fields: [userId], references: [id])
-  userId    String   @db.Uuid
-  token     String   @unique
-  expiresAt DateTime @db.Timestamptz(3)
-  ipAddress String?
-  userAgent String?
-  createdAt DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user           User     @relation(fields: [userId], references: [id])
+  userId         String   @db.Uuid
+  token          String   @unique
+  expiresAt      DateTime @db.Timestamptz(3)
+  ipAddress      String?
+  userAgent      String?
+  impersonatedBy String?
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
 
   @@index([userId])
 }

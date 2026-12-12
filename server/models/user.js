@@ -39,10 +39,12 @@ const UserResponseSchema = UserAttributesSchema.extend({
   email: z.email('Please enter a valid email address.'),
   emailVerified: z.boolean(),
   imageUrl: z.string().nullable(),
-  isAdmin: z.boolean(),
+  role: z.string().nullable(),
+  banned: z.boolean().nullable(),
+  banReason: z.string().nullable(),
+  banExpires: z.coerce.date().nullable(),
   createdAt: z.coerce.date(),
-  updatedAt: z.coerce.date(),
-  deactivatedAt: z.coerce.date().nullable(),
+  updatedAt: z.coerce.date()
 });
 
 export class User extends Base {

@@ -29,7 +29,7 @@ test('/api/auth', async (t) => {
         email: 'deactivated.user@test.com',
         password: 'abcd1234',
       });
-      assert.deepStrictEqual(response.statusCode, StatusCodes.UNAUTHORIZED);
+      assert.deepStrictEqual(response.statusCode, StatusCodes.FORBIDDEN);
     });
 
     await t.test('returns ok and a secure session cookie for valid credentials and valid user', async (t) => {
@@ -55,11 +55,14 @@ test('/api/auth', async (t) => {
         name: 'Admin User',
         email: 'admin.user@test.com',
         emailVerified: true,
-        isAdmin: true,
         image: null,
+        imageUrl: null,
+        role: 'admin',
+        banned: false,
+        banReason: null,
+        banExpires: null,
         createdAt: data.user.createdAt,
         updatedAt: data.user.updatedAt,
-        deactivatedAt: null,
       });
     });
   });
@@ -91,12 +94,14 @@ test('/api/auth', async (t) => {
         name: 'Admin User',
         email: 'admin.user@test.com',
         emailVerified: true,
-        isAdmin: true,
         image: null,
         imageUrl: null,
+        role: 'admin',
+        banned: false,
+        banReason: null,
+        banExpires: null,
         createdAt: '2024-12-27T15:53:41.000Z',
         updatedAt,
-        deactivatedAt: null
       });
     });
   });
