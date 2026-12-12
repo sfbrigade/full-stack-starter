@@ -20,6 +20,12 @@ class Base {
     };
 
     return new Proxy(this, {
+      has (target, property) {
+        if (Object.hasOwn(fields, property)) {
+          return property in data;
+        }
+        return property in target;
+      },
       get (target, property, receiver) {
         // if the property is in the schema, return it from the data object
         if (Object.hasOwn(fields, property)) {

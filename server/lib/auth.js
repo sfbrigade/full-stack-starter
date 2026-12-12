@@ -1,14 +1,14 @@
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { createAuthMiddleware, APIError } from 'better-auth/api';
-import { openAPI } from 'better-auth/plugins';
+import { customSession, openAPI } from 'better-auth/plugins';
 import Fastify from 'fastify';
 
 import { prisma } from '#prisma/client.js';
 import { User } from '#models/user.js';
 
 export function createAuth (prisma) {
-  return betterAuth({
+  const options = {
     // Database configuration
     advanced: {
       database: {
@@ -131,6 +131,19 @@ export function createAuth (prisma) {
     // Additional plug-ins config
     plugins: [
       openAPI()
+    ]
+  };
+
+  return betterAuth({
+    ...options,
+    plugins: [
+      ...(options.plugins ?? []),
+      // Custom session plug in needs reference to options to populate user/session attributes properly
+      customSession(async ({ user, session }, ctx) => {
+        return { user: User.ResponseSchema.parse(new User(user)), session };
+      }, options, {
+        shouldMutateListDeviceSessionsEndpoint: true
+      })
     ]
   });
 }

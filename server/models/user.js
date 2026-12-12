@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 
 import Base from './base.js';
 import mailer from '#lib/mailer.js';
@@ -35,6 +35,8 @@ const UserSignUpSchema = UserAttributesSchema.extend({
 const UserResponseSchema = UserAttributesSchema.extend({
   id: z.uuid(),
   email: z.email('Please enter a valid email address.'),
+  emailVerified: z.boolean(),
+  imageUrl: z.string().nullable(),
   isAdmin: z.boolean(),
   createdAt: z.coerce.date(),
   updatedAt: z.coerce.date(),

@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import { StatusCodes } from 'http-status-codes';
 import mime from 'mime-types';
-import { z } from 'zod';
+import * as z from 'zod';
 
 import s3 from '#lib/s3.js';
 

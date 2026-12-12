@@ -93,6 +93,7 @@ test('/api/auth', async (t) => {
         emailVerified: true,
         isAdmin: true,
         image: null,
+        imageUrl: null,
         createdAt: '2024-12-27T15:53:41.000Z',
         updatedAt,
         deactivatedAt: null
