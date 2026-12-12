@@ -24,13 +24,15 @@ const UserMaxPasswordLength = 128;
 
 const UserPasswordSchema = z
   .string()
-  .min(UserMinPasswordLength, 'Password must be at least 8 characters long')
-  .max(UserMaxPasswordLength, 'Password must be less than 128 characters long');
+  .min(UserMinPasswordLength, `Password must be at least ${UserMinPasswordLength} characters long`)
+  .max(UserMaxPasswordLength, `Password must be less than ${UserMaxPasswordLength} characters long`);
 
 const UserSignUpSchema = UserAttributesSchema.extend({
   email: z.email('Please enter a valid email address.'),
   password: UserPasswordSchema
 });
+
+const UserUpdateSchema = UserAttributesSchema.partial();
 
 const UserResponseSchema = UserAttributesSchema.extend({
   id: z.uuid(),
@@ -49,6 +51,7 @@ export class User extends Base {
   static MaxPasswordLength = UserMaxPasswordLength;
   static PasswordSchema = UserPasswordSchema;
   static SignUpSchema = UserSignUpSchema;
+  static UpdateSchema = UserUpdateSchema;
   static ResponseSchema = UserResponseSchema;
 
   constructor (data) {

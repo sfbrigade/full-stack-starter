@@ -1,6 +1,6 @@
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
-import { createAuthMiddleware, APIError } from 'better-auth/api';
+import { createAuthMiddleware, getSessionFromCtx, APIError } from 'better-auth/api';
 import { customSession, openAPI } from 'better-auth/plugins';
 import Fastify from 'fastify';
 
@@ -92,13 +92,18 @@ export function createAuth (prisma) {
           }
         } else if (ctx.path === '/update-user') {
           // Perform our own user attribute validation and return our standard Fastify payload
-          const result = User.AttributesSchema.safeParse(ctx.body);
+          const result = User.UpdateSchema.safeParse(ctx.body);
           if (result.success) {
-            const { firstName, lastName, name } = ctx.body;
-            if (!name) {
-              return { context: { body: { ...ctx.body, name: `${firstName} ${lastName}`.trim() } } };
+            // Get the user before modification
+            const session = await getSessionFromCtx(ctx);
+            const user = new User(session.user);
+            // Create full name attribute if not specified
+            const { firstName, lastName } = ctx.body;
+            let { name } = ctx.body;
+            if (!name && (firstName || lastName)) {
+              name = `${firstName ?? ''} ${lastName ?? ''}`.trim();
             }
-            return;
+            return { context: { body: { ...ctx.body, name }, user } };
           }
           const error = Fastify.errorCodes.FST_ERR_VALIDATION();
           error.validation = result.error.issues.map((issue) => ({ params: { issue } }));
@@ -113,6 +118,16 @@ export function createAuth (prisma) {
           }
         }
       }),
+      after: createAuthMiddleware(async (ctx) => {
+        if (ctx.path === '/update-user') {
+          if (ctx.context.returned?.status) {
+            // If the image has changed, make sure the asset is handled
+            if ('image' in ctx.body) {
+              await ctx.user.setAsset('image', ctx.body.image)?.();
+            }
+          }
+        }
+      })
     },
     // Origin configuration for security
     trustedOrigins: [
