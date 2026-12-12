@@ -54,38 +54,5 @@ test('/api/auth', async (t) => {
 
       assert.ok(await assetExists(path.join('users', `${data.id}`, 'image', image)));
     });
-
-    // await t.test('disallows admin attribute changes for user', async (t) => {
-    //   const response = await app.inject().patch('/api/users/dab5dff3-360d-4dbb-98dd-1990dfb5c4c5').payload({
-    //     isAdmin: true,
-    //     deactivatedAt: new Date().toISOString()
-    //   }).headers(userHeaders);
-    //   assert.deepStrictEqual(response.statusCode, StatusCodes.FORBIDDEN);
-    // });
-
-    // await t.test('disallows user to update another user', async (t) => {
-    //   const response = await app.inject().patch('/api/users/aa1fdcf6-a63c-454e-9775-2d6fd116fdb1').payload({
-    //     firstName: 'John',
-    //     lastName: 'Doe',
-    //     email: 'john.doe@test.com',
-    //     password: 'Newpassword123!'
-    //   }).headers(userHeaders);
-    //   assert.deepStrictEqual(response.statusCode, StatusCodes.FORBIDDEN);
-    // });
-
-    // await t.test('allows admin to make admin changes to user', async (t) => {
-    //   const response = await app.inject().patch('/api/users/dab5dff3-360d-4dbb-98dd-1990dfb5c4c5').payload({
-    //     isAdmin: true,
-    //     deactivatedAt: '2025-01-01T16:53:41.000Z'
-    //   }).headers(adminHeaders);
-    //   assert.deepStrictEqual(response.statusCode, StatusCodes.OK);
-    //   let data = JSON.parse(response.body);
-    //   assert.deepStrictEqual(data.isAdmin, true);
-    //   assert.deepStrictEqual(data.deactivatedAt, '2025-01-01T16:53:41.000Z');
-
-    //   data = await prisma.user.findUnique({ where: { id: 'dab5dff3-360d-4dbb-98dd-1990dfb5c4c5' } });
-    //   assert.deepStrictEqual(data.isAdmin, true);
-    //   assert.deepStrictEqual(data.deactivatedAt, new Date('2025-01-01T16:53:41.000Z'));
-    // });
   });
 });
