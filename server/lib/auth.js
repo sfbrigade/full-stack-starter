@@ -1,6 +1,6 @@
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
-import { createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
+import { createAuthMiddleware, getSessionFromCtx, isAPIError } from 'better-auth/api';
 import { admin, customSession, openAPI } from 'better-auth/plugins';
 import Fastify from 'fastify';
 
@@ -97,6 +97,22 @@ export function createAuth (prisma) {
             error.validation = result.error.issues.map((issue) => ({ params: { issue: { ...issue, path: ['password'] } } }));
             throw error;
           }
+        } else if (ctx.path === '/admin/update-user') {
+          const result = User.UpdateSchema.safeParse(ctx.body.data);
+          if (result.success) {
+            // Get the user before modification
+            const user = new User(await prisma.user.findUnique({ where: { id: ctx.body.userId } }));
+            // Create full name attribute if not specified
+            const { firstName, lastName } = ctx.body.data;
+            let { name } = ctx.body.data;
+            if (!name && (firstName || lastName)) {
+              name = `${firstName ?? ''} ${lastName ?? ''}`.trim();
+            }
+            return { context: { body: { ...ctx.body, data: { ...ctx.body.data, name } }, user } };
+          }
+          const error = Fastify.errorCodes.FST_ERR_VALIDATION();
+          error.validation = result.error.issues.map((issue) => ({ params: { issue } }));
+          throw error;
         }
       }),
       after: createAuthMiddleware(async (ctx) => {
@@ -113,6 +129,17 @@ export function createAuth (prisma) {
             if ('image' in ctx.body) {
               await ctx.user.setAsset('image', ctx.body.image)?.();
             }
+          }
+        } else if (ctx.path === '/admin/get-user') {
+          if (ctx.context.returned && !isAPIError(ctx.context.returned)) {
+            return ctx.json(User.ResponseSchema.parse(new User(ctx.context.returned)));
+          }
+        } else if (ctx.path === '/admin/update-user') {
+          if (ctx.context.returned && !isAPIError(ctx.context.returned)) {
+            if ('image' in ctx.body.data) {
+              await ctx.user.setAsset('image', ctx.body.data.image)?.();
+            }
+            return ctx.json(User.ResponseSchema.parse(new User(ctx.context.returned)));
           }
         }
       })

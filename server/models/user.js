@@ -65,7 +65,11 @@ export class User extends Base {
   }
 
   get isActive () {
-    return !this.deactivatedAt;
+    return !this.banned;
+  }
+
+  get isAdmin () {
+    return this.role.split(',').includes('admin');
   }
 
   get fullNameAndEmail () {

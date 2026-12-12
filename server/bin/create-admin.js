@@ -9,12 +9,14 @@ if (process.argv.length !== 6) {
 }
 
 const body = {
-  firstName: process.argv[2],
-  lastName: process.argv[3],
   name: `${process.argv[2]} ${process.argv[3]}`,
   email: process.argv[4],
   password: process.argv[5],
-  isAdmin: true,
+  role: 'admin',
+  data: {
+    firstName: process.argv[2],
+    lastName: process.argv[3],
+  }
 };
-await auth.api.signUpEmail({ body });
+await auth.api.createUser({ body });
 console.log('Done!');
