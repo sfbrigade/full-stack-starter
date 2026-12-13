@@ -2,11 +2,9 @@ import { useEffect } from 'react';
 import { useNavigate, Link, useLocation, useSearchParams } from 'react-router';
 import { Alert, Box, Button, Container, Fieldset, Group, Stack, TextInput, Title } from '@mantine/core';
 import { hasLength, isEmail, useForm } from '@mantine/form';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Head } from '@unhead/react';
 
-import Api from './Api';
-import { useAuthContext } from './AuthContext';
+import { authClient, useAuthContext } from './AuthContext';
 import { useStaticContext } from './StaticContext';
 
 function Login () {
@@ -15,7 +13,6 @@ function Login () {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
 
   const from = location.state?.from || searchParams.get('from') || '/';
 
@@ -37,12 +34,23 @@ function Login () {
     },
   });
 
-  const onSubmitMutation = useMutation({
-    mutationFn: ({ email, password }) => Api.auth.login(email, password),
-    onSuccess: (response) => queryClient.setQueryData(['users', 'me'], response.data),
-    onError: (errors) => form.setErrors(errors),
-    onSettled: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
-  });
+  const onSubmit = async function ({ email, password }) {
+    form.clearErrors();
+    onSubmit.isPending = true;
+    const { error } = await authClient.signIn.email({
+      email,
+      password
+    });
+    onSubmit.isPending = false;
+    if (error) {
+      console.log(error);
+      form.setErrors({
+        email: error.message,
+        password: error.message
+      });
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <>
@@ -51,8 +59,8 @@ function Login () {
       </Head>
       <Container>
         <Title mb='md'>Log in</Title>
-        <form onSubmit={form.onSubmit(onSubmitMutation.mutateAsync)}>
-          <Fieldset disabled={onSubmitMutation.isPending} variant='unstyled'>
+        <form onSubmit={form.onSubmit(onSubmit)}>
+          <Fieldset disabled={onSubmit.isPending} variant='unstyled'>
             <Stack w={{ base: '100%', xs: 320 }}>
               {location.state?.flash && <Alert>{location.state?.flash}</Alert>}
               {form.errors._form && <Alert color='red'>{form.errors._form}</Alert>}

@@ -26,7 +26,7 @@ export default async function (fastify, opts) {
   fastify.get('/*',
     {
       schema: {
-        description: 'This catch-all route returns the html markup fo the client SPA after performing server-side rendering.',
+        description: 'This catch-all route returns the html markup for the client SPA after performing server-side rendering.',
       }
     },
     async function (request, reply) {
