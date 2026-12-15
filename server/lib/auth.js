@@ -7,7 +7,7 @@ import Fastify from 'fastify';
 import { prisma } from '#prisma/client.js';
 import { User } from '#models/user.js';
 
-export function createAuth(prisma) {
+export function createAuth (prisma) {
   const options = {
     // Database configuration
     advanced: {

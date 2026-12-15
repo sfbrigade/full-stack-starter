@@ -6,7 +6,7 @@ import { Head } from '@unhead/react';
 
 import { authClient } from 'src/AuthContext';
 
-function ResetPassword() {
+function ResetPassword () {
   const navigate = useNavigate();
   const { token } = useParams();
 
