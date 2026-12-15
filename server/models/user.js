@@ -78,7 +78,7 @@ export class User extends Base {
       .replace(/ {2,}/g, ' ');
   }
 
-  async sendPasswordResetEmail (url) {
+  async sendPasswordResetEmail (token) {
     const { firstName } = this;
     return mailer.send({
       message: {
@@ -87,7 +87,7 @@ export class User extends Base {
       template: 'password-reset',
       locals: {
         firstName,
-        url,
+        url: `${process.env.BASE_URL}/passwords/reset/${token}`,
       },
     });
   }

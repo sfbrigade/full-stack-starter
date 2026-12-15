@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useNavigate, Link, useLocation, useSearchParams } from 'react-router';
 import { Alert, Box, Button, Container, Fieldset, Group, Stack, TextInput, Title } from '@mantine/core';
 import { hasLength, isEmail, useForm } from '@mantine/form';
+import { useMutation } from '@tanstack/react-query';
 import { Head } from '@unhead/react';
 
 import { authClient, useAuthContext } from './AuthContext';
@@ -34,23 +35,26 @@ function Login () {
     },
   });
 
-  const onSubmit = async function ({ email, password }) {
-    form.clearErrors();
-    onSubmit.isPending = true;
-    const { error } = await authClient.signIn.email({
-      email,
-      password
-    });
-    onSubmit.isPending = false;
-    if (error) {
-      console.log(error);
+  const onSubmitMutation = useMutation({
+    mutationFn: async function ({ email, password }) {
+      const { data, error } = await authClient.signIn.email({
+        email,
+        password
+      });
+      if (error) {
+        throw error;
+      }
+      return data;
+    },
+    onSuccess: () => { },
+    onError: (error) => {
       form.setErrors({
         email: error.message,
         password: error.message
       });
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+    },
+    onSettled: () => window.scrollTo({ top: 0, behavior: 'smooth' })
+  });
 
   return (
     <>
@@ -59,8 +63,8 @@ function Login () {
       </Head>
       <Container>
         <Title mb='md'>Log in</Title>
-        <form onSubmit={form.onSubmit(onSubmit)}>
-          <Fieldset disabled={onSubmit.isPending} variant='unstyled'>
+        <form onSubmit={form.onSubmit(onSubmitMutation.mutateAsync)}>
+          <Fieldset disabled={onSubmitMutation.isPending} variant='unstyled'>
             <Stack w={{ base: '100%', xs: 320 }}>
               {location.state?.flash && <Alert>{location.state?.flash}</Alert>}
               {form.errors._form && <Alert color='red'>{form.errors._form}</Alert>}

@@ -153,9 +153,9 @@ export function createAuth (prisma) {
     emailAndPassword: {
       enabled: true,
       revokeSessionsOnPasswordReset: true,
-      sendResetPassword: async ({ user: data, url }) => {
+      sendResetPassword: async ({ user: data, token }) => {
         const user = new User(data);
-        user.sendPasswordResetEmail(url);
+        user.sendPasswordResetEmail(token);
       }
     },
     // Additional plug-ins config
