@@ -4,7 +4,7 @@ import { isEmail, useForm } from '@mantine/form';
 import { useMutation } from '@tanstack/react-query';
 import { Head } from '@unhead/react';
 
-import { authClient } from '../AuthContext';
+import { authClient } from '/src/AuthContext';
 
 function ForgotPassword () {
   const navigate = useNavigate();

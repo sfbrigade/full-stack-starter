@@ -20,7 +20,11 @@ function RegistrationForm ({ onSubmitMutation }) {
 
   function onSubmit (values) {
     onSubmitMutation.mutateAsync(values, {
-      onError: (errors) => form.setErrors(errors),
+      onError: (error) => {
+        error.errors?.forEach(({ path, message }) => {
+          form.setFieldError(path, message);
+        });
+      },
       onSettled: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
     });
   }

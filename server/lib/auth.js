@@ -51,21 +51,21 @@ export function createAuth (prisma) {
       before: createAuthMiddleware(async (ctx) => {
         if (ctx.path === '/sign-up/email') {
           // Perform our own sign up validation and return our standard Fastify payloiad
-          const result = User.SignUpSchema.safeParse(ctx.body);
+          let result = User.SignUpSchema.safeParse(ctx.body);
+          const { firstName, lastName, email } = ctx.body;
+          if (await prisma.user.findUnique({ where: { email } })) {
+            result = result || {
+              error: {
+                issues: []
+              }
+            };
+            result.error.issues.push({
+              path: ['email'],
+              message: 'Email already registered',
+            });
+            result.success = false;
+          }
           if (result.success) {
-            const { firstName, lastName, email } = ctx.body;
-            if (await prisma.user.findUnique({ where: { email } })) {
-              const error = Fastify.errorCodes.FST_ERR_VALIDATION();
-              error.validation = [{
-                params: {
-                  issue: {
-                    path: ['email'],
-                    message: 'Email already registered',
-                  }
-                }
-              }];
-              throw error;
-            }
             return { context: { body: { ...ctx.body, name: `${firstName} ${lastName}`.trim() } } };
           }
           const error = Fastify.errorCodes.FST_ERR_VALIDATION();

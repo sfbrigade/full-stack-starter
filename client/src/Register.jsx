@@ -3,18 +3,21 @@ import { Box, Container, Stack, Title } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
 import { Head } from '@unhead/react';
 
-import Api from './Api';
-import { useAuthContext } from './AuthContext';
-import RegistrationForm from './RegistrationForm';
+import { authClient } from '/src/AuthContext';
+import RegistrationForm from '/src/RegistrationForm';
 
 function Register () {
-  const authContext = useAuthContext();
   const navigate = useNavigate();
 
   const onSubmitMutation = useMutation({
-    mutationFn: (values) => Api.auth.register(values),
-    onSuccess: (response) => {
-      authContext.setUser(response.data);
+    mutationFn: async (values) => {
+      const { data, error } = await authClient.signUp.email(values);
+      if (error) {
+        throw error;
+      }
+      return data;
+    },
+    onSuccess: () => {
       navigate('/');
     },
     onError: () => window.scrollTo(0, 0),
