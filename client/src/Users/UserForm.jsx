@@ -6,7 +6,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Head } from '@unhead/react';
 
 import Api from '../Api';
-import { useAuthContext } from '../AuthContext';
+import { authClient, useAuthContext } from '../AuthContext';
 import PhotoInput from '../Components/PhotoInput';
 
 function UserForm () {
@@ -20,45 +20,75 @@ function UserForm () {
     initialValues: {
       firstName: '',
       lastName: '',
-      email: '',
-      password: '',
+      // email: '',
+      // password: '',
       picture: '',
       pictureUrl: '',
-      isAdmin: false,
+      // isAdmin: false,
     },
     validate: {
       firstName: isNotEmpty('First name is required.'),
       lastName: isNotEmpty('Last name is required.'),
-      email: isEmail('Please enter a valid email address.'),
-      password: (value) => value ? hasLength({ min: 8 }, 'Passwords must be at least 8 characters.') : null,
+      // email: isEmail('Please enter a valid email address.'),
+      // password: (value) => value ? hasLength({ min: 8 }, 'Passwords must be at least 8 characters.') : null,
     },
   });
 
-  const { data: response, isLoading } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ['users', userId],
-    queryFn: () => Api.users.get(userId),
+    queryFn: async () => {
+      let data;
+      let error;
+      if (params.userId) {
+        ({ data, error } = await authClient.admin.getUser({
+          query: {
+            id: userId
+          }
+        }));
+      } else {
+        ({ data, error } = await authClient.getSession());
+      }
+      if (error) {
+        throw error;
+      }
+      return data.user;
+    },
     enabled: !!userId,
   });
 
   useEffect(() => {
-    if (response) {
+    if (data) {
+      const { firstName, lastName, picture, pictureUrl } = data;
       form.initialize({
-        ...response.data,
-        password: '',
+        firstName, lastName, picture, pictureUrl
       });
     }
-  }, [response]);
+  }, [data]);
 
   const onSubmitMutation = useMutation({
-    mutationFn: (values) => Api.users.update(userId, values),
-    onMutate: () => setSuccess(false),
-    onSuccess: (response) => {
-      if (userId === authContext.user.id) {
-        authContext.setUser(response.data);
+    mutationFn: async (values) => {
+      let data;
+      let error;
+      if (params.userId) {
+        ({ data, error } = await authClient.admin.updateUser({
+          userId,
+          data: values
+        }));
+      } else {
+        ({ data, error } = await authClient.updateUser(values));
       }
-      setSuccess(true);
+      if (error) {
+        throw error;
+      }
+      return data;
     },
-    onError: (errors) => form.setErrors(errors),
+    onMutate: () => setSuccess(false),
+    onSuccess: () => setSuccess(true),
+    onError: (error) => {
+      error.errors?.forEach(({ path, message }) => {
+        form.setFieldError(path, message);
+      });
+    },
     onSettled: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
   });
   const [success, setSuccess] = useState(false);
@@ -91,7 +121,7 @@ function UserForm () {
                 key={form.key('lastName')}
                 label='Last name'
               />
-              <TextInput
+              {/* <TextInput
                 {...form.getInputProps('email')}
                 key={form.key('email')}
                 label='Email'
@@ -102,14 +132,14 @@ function UserForm () {
                 key={form.key('password')}
                 label='Password'
                 type='password'
-              />
-              {authContext.user.isAdmin && (
+              /> */}
+              {/* {authContext.user.isAdmin && (
                 <Checkbox
                   {...form.getInputProps('isAdmin', { type: 'checkbox' })}
                   key={form.key('isAdmin')}
                   label='Is an Administrator?'
                 />
-              )}
+              )} */}
               <Group>
                 <Button disabled={onSubmitMutation.isPending} type='submit'>Submit</Button>
               </Group>
