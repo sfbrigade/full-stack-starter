@@ -7,7 +7,7 @@ import Fastify from 'fastify';
 import { prisma } from '#prisma/client.js';
 import { User } from '#models/user.js';
 
-export function createAuth (prisma) {
+export function createAuth(prisma) {
   const options = {
     // Database configuration
     advanced: {
@@ -89,14 +89,6 @@ export function createAuth (prisma) {
           const error = Fastify.errorCodes.FST_ERR_VALIDATION();
           error.validation = result.error.issues.map((issue) => ({ params: { issue } }));
           throw error;
-        } else if (ctx.path === '/reset-password') {
-          // Perform our own password validation and return our standard Fastify payload
-          const result = User.PasswordSchema.safeParse(ctx.body?.newPassword ?? '');
-          if (!result.success) {
-            const error = Fastify.errorCodes.FST_ERR_VALIDATION();
-            error.validation = result.error.issues.map((issue) => ({ params: { issue: { ...issue, path: ['password'] } } }));
-            throw error;
-          }
         } else if (ctx.path === '/admin/update-user') {
           const result = User.UpdateSchema.safeParse(ctx.body.data);
           if (result.success) {
