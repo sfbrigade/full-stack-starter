@@ -1,0 +1,13 @@
+<%- include('../_header.html.ejs') %>
+
+<p>Dear <%= firstName %>,</p>
+
+<p>Please verify your email address for your <%= _layout.TITLE %> account by clicking the following link:</p>
+
+<%- include('../_button.html.ejs', { label: 'Verify Email', url }) %>
+
+<p>If you do not recall creating this account, please ignore this email or contact our support team if you have any concerns.</p>
+
+<p>Sincerely,<br />The <%= _layout.TITLE %> Team</p>
+
+<%- include('../_footer.html.ejs') %>

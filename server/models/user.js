@@ -91,6 +91,20 @@ export class User extends Base {
       },
     });
   }
+
+  async sendVerificationEmail (token) {
+    const { firstName } = this;
+    return mailer.send({
+      message: {
+        to: this.fullNameAndEmail,
+      },
+      template: 'verify-email',
+      locals: {
+        firstName,
+        url: `${process.env.BASE_URL}/verify-email/${token}`,
+      },
+    });
+  }
 }
 
 export default User;

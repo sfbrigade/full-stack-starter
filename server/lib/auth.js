@@ -7,7 +7,7 @@ import Fastify from 'fastify';
 import { prisma } from '#prisma/client.js';
 import { User } from '#models/user.js';
 
-export function createAuth (prisma) {
+export function createAuth(prisma) {
   const options = {
     // Database configuration
     advanced: {
@@ -33,10 +33,7 @@ export function createAuth (prisma) {
         }
       },
       changeEmail: {
-        enabled: true,
-        sendChangeEmailConfirmation: async ({ user, newEmail, url, token }) => {
-          // Send change email confirmation to the old email
-        },
+        enabled: true
       },
     },
     session: {
@@ -154,6 +151,13 @@ export function createAuth (prisma) {
       sendResetPassword: async ({ user: data, token }) => {
         const user = new User(data);
         user.sendPasswordResetEmail(token);
+      }
+    },
+    emailVerification: {
+      // Required to send the verification email
+      sendVerificationEmail: async ({ user: data, token }) => {
+        const user = new User(data);
+        user.sendVerificationEmail(token);
       }
     },
     // Additional plug-ins config

@@ -124,9 +124,7 @@ function UserForm () {
       return data;
     },
     onError: (error) => {
-      error.errors?.forEach(({ path, message }) => {
-        emailForm.setFieldError(path, message);
-      });
+      emailForm.setFieldError('email', error.message);
     },
     onSettled: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
   });
@@ -150,7 +148,7 @@ function UserForm () {
     },
     onError: (error) => {
       error.errors?.forEach(({ path, message }) => {
-        emailForm.setFieldError(path, message);
+        passwordForm.setFieldError(path, message);
       });
     },
     onSettled: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
