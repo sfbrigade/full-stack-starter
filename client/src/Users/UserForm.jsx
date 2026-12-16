@@ -146,10 +146,13 @@ function UserForm () {
       }
       return data;
     },
+    onSuccess: () => passwordForm.setValues({ currentPassword: '', newPassword: '' }),
     onError: (error) => {
-      error.errors?.forEach(({ path, message }) => {
-        passwordForm.setFieldError(path, message);
-      });
+      if (error.code === 'INVALID_PASSWORD') {
+        passwordForm.setFieldError('currentPassword', error.message);
+      } else {
+        passwordForm.setFieldError('newPassword', error.message);
+      }
     },
     onSettled: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
   });
@@ -208,8 +211,8 @@ function UserForm () {
                   </Stack>
                 </Fieldset>
               </form>
-              <form>
-                <Fieldset legend='Password' disabled={isLoading}>
+              <form onSubmit={passwordForm.onSubmit(onSubmitPasswordMutation.mutateAsync)}>
+                <Fieldset legend='Password' disabled={isLoading || passwordForm.isLoading}>
                   <Stack>
                     {passwordForm.errors?._form && <Alert color='red'>{passwordForm.errors._form}</Alert>}
                     {onSubmitPasswordMutation.isSuccess && <Alert>Your password has been changed!</Alert>}

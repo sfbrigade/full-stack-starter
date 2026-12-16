@@ -32,7 +32,7 @@ function VerifyEmail () {
   useEffect(() => {
     if (firedRef.current) return;
     firedRef.current = true;
-    onSubmitMutation.mutateAsync()
+    onSubmitMutation.mutateAsync();
   }, [onSubmitMutation]);
 
   return (
