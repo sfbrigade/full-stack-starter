@@ -46,7 +46,7 @@ function Header ({ opened, close, toggle }) {
                     {user.firstName}!
                   </Anchor>
                 </span>
-                {user.pictureUrl && <Avatar src={user.pictureUrl} />}
+                {user.imageUrl && <Avatar src={user.imageUrl} />}
               </Group>
               <Anchor href='/logout' onClick={onLogout}>
                 Log out

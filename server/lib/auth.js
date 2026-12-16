@@ -31,7 +31,13 @@ export function createAuth (prisma) {
           type: 'string',
           required: true
         }
-      }
+      },
+      changeEmail: {
+        enabled: true,
+        sendChangeEmailConfirmation: async ({ user, newEmail, url, token }) => {
+          // Send change email confirmation to the old email
+        },
+      },
     },
     session: {
       modelName: 'Session'
