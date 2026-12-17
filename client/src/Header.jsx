@@ -28,7 +28,7 @@ function Header ({ opened, close, toggle }) {
           </Anchor>
           {user && (
             <>
-              {user.role.split(',').includes('admin') && (
+              {user?.isAdmin && (
                 <Menu trigger='hover' transitionProps={{ exitDuration: 0 }} withinPortal>
                   <Menu.Target>
                     <Anchor component={NavLink} to='/admin'>Admin</Anchor>
