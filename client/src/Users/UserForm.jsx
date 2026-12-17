@@ -13,7 +13,6 @@ function UserForm () {
   const location = useLocation();
   const params = useParams();
   const userId = params.userId ?? authContext.user.id;
-  console.log('???', authContext);
 
   const { data, isLoading } = useQuery({
     queryKey: ['users', userId],
