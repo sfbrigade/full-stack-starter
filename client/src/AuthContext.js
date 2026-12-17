@@ -19,7 +19,7 @@ export function AuthContextValue () {
 
   const [user, setUserInternal] = useState(staticContext.authContext?.user);
   const setUser = (data) => {
-    setUserInternal(new User(data));
+    setUserInternal(data ? new User(data) : null);
   };
 
   useEffect(() => {
