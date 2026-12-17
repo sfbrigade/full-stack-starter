@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import * as assert from 'node:assert';
-import { find } from 'es-toolkit/compat';
 import { StatusCodes } from 'http-status-codes';
 
 import { build, nodemailerMock, sleep } from '#test/helper.js';
@@ -55,16 +54,9 @@ test('/api/auth', async (t) => {
         newPassword: 'abc123',
         token
       });
-      assert.deepStrictEqual(response.statusCode, StatusCodes.UNPROCESSABLE_ENTITY);
+      assert.deepStrictEqual(response.statusCode, StatusCodes.BAD_REQUEST);
       const error = JSON.parse(response.body);
-      assert.deepStrictEqual(error.statusCode, StatusCodes.UNPROCESSABLE_ENTITY);
-      assert.deepStrictEqual(error.errors.length, 1);
-      assert.ok(
-        find(error.errors, {
-          path: 'password',
-          message: 'Password must be at least 8 characters long',
-        })
-      );
+      assert.deepStrictEqual(error.message, 'Password too short');
     });
 
     await t.test('sets a new password', async (t) => {

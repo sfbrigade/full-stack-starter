@@ -57,11 +57,9 @@ export function createAuth (prisma) {
           let result = User.SignUpSchema.safeParse(ctx.body);
           const { firstName, lastName, email } = ctx.body;
           if (await prisma.user.findUnique({ where: { email } })) {
-            result = result || {
-              error: {
-                issues: []
-              }
-            };
+            result = result || {};
+            result.error = result.error || {};
+            result.error.issues = result.error.issues || [];
             result.error.issues.push({
               path: ['email'],
               message: 'Email already registered',
