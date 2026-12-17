@@ -24,21 +24,31 @@ ALTER TABLE "Invite" DROP CONSTRAINT "Invite_revokedById_fkey";
 DROP INDEX "User_passwordResetToken_key";
 
 -- AlterTable
-ALTER TABLE "User" DROP COLUMN "deactivatedAt",
-DROP COLUMN "hashedPassword",
-DROP COLUMN "isAdmin",
-DROP COLUMN "passwordResetExpiresAt",
-DROP COLUMN "passwordResetToken",
-DROP COLUMN "picture",
+ALTER TABLE "User"
+RENAME COLUMN "picture" TO "image";
+
+ALTER TABLE "User"
 ADD COLUMN     "banExpires" TIMESTAMPTZ(3),
 ADD COLUMN     "banReason" TEXT,
 ADD COLUMN     "banned" BOOLEAN NOT NULL DEFAULT false,
 ADD COLUMN     "emailVerified" BOOLEAN NOT NULL DEFAULT false,
-ADD COLUMN     "image" TEXT,
-ADD COLUMN     "name" TEXT NOT NULL,
+ADD COLUMN     "name" TEXT,
 ADD COLUMN     "role" TEXT NOT NULL DEFAULT 'user',
 ALTER COLUMN "updatedAt" SET DATA TYPE TIMESTAMPTZ(3),
 ALTER COLUMN "createdAt" SET DATA TYPE TIMESTAMPTZ(3);
+
+UPDATE "User" SET "name"=TRIM(CONCAT("firstName", ' ', "lastName"));
+UPDATE "User" SET "banned"=TRUE WHERE "deactivatedAt" IS NOT NULL;
+UPDATE "User" SET "role"='admin' WHERE "isAdmin"=TRUE;
+
+ALTER TABLE "User"
+ALTER COLUMN "name" SET NOT NULL;
+
+ALTER TABLE "User" DROP COLUMN "deactivatedAt",
+DROP COLUMN "hashedPassword",
+DROP COLUMN "isAdmin",
+DROP COLUMN "passwordResetExpiresAt",
+DROP COLUMN "passwordResetToken";
 
 -- DropTable
 DROP TABLE "Invite";
@@ -106,3 +116,9 @@ ALTER TABLE "Session" ADD CONSTRAINT "Session_userId_fkey" FOREIGN KEY ("userId"
 
 -- AddForeignKey
 ALTER TABLE "Account" ADD CONSTRAINT "Account_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- Insert
+
+INSERT INTO "Account" ("userId", "accountId", "providerId", "createdAt", "updatedAt")
+SELECT "id", "id", 'credential', "createdAt", NOW()
+FROM "User";
