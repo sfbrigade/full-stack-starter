@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useParams } from 'react-router';
+import { useLocation, useParams } from 'react-router';
 import { Alert, Button, Container, Fieldset, Grid, Group, Radio, Stack, TextInput, Title } from '@mantine/core';
 import { hasLength, isEmail, isNotEmpty, useForm } from '@mantine/form';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -10,8 +10,10 @@ import PhotoInput from '../Components/PhotoInput';
 
 function UserForm () {
   const authContext = useAuthContext();
+  const location = useLocation();
   const params = useParams();
   const userId = params.userId ?? authContext.user.id;
+  console.log('???', authContext);
 
   const { data, isLoading } = useQuery({
     queryKey: ['users', userId],
@@ -218,9 +220,10 @@ function UserForm () {
               <form onSubmit={emailForm.onSubmit(onSubmitEmailMutation.mutateAsync)}>
                 <Fieldset legend='Email' disabled={isLoading || emailForm.isLoading}>
                   <Stack>
+                    {location.state?.flash && <Alert>{location.state?.flash}</Alert>}
                     {emailForm.errors?._form && <Alert color='red'>{emailForm.errors._form}</Alert>}
                     {onSubmitEmailMutation.isSuccess && params.userId && <Alert>Email changed!</Alert>}
-                    {onSubmitEmailMutation.isSuccess && !params.userId && <Alert>Please check your email for a confirmation link to approve the change.</Alert>}
+                    {onSubmitEmailMutation.isSuccess && !params.userId && <Alert>Please check your email for a verification link to approve the change.</Alert>}
                     <TextInput
                       {...emailForm.getInputProps('email')}
                       key={emailForm.key('email')}

@@ -17,14 +17,16 @@ export function AuthContextValue () {
   const staticContext = useStaticContext();
   const { data: session } = useSession();
 
-  const [user, setUserInternal] = useState(staticContext.authContext?.user);
+  const [user, setUserInternal] = useState(staticContext.authContext?.user ? new User(staticContext.authContext.user) : null);
   const setUser = (data) => {
     setUserInternal(data ? new User(data) : null);
   };
 
   useEffect(() => {
-    setUser(session?.user);
-  }, [session?.user]);
+    if (session) {
+      setUser(session.user);
+    }
+  }, [session]);
 
   return {
     user,

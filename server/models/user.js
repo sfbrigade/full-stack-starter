@@ -78,6 +78,10 @@ export class User extends Base {
       .replace(/ {2,}/g, ' ');
   }
 
+  toJSON () {
+    return UserResponseSchema.parse(this);
+  }
+
   async sendPasswordResetEmail (token) {
     const { firstName } = this;
     return mailer.send({
