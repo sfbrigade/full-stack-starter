@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
-import { Anchor, Button, Container, Group, Loader, Table, Title } from '@mantine/core';
+import { Anchor, Container, Group, Loader, Table, Title } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { Head } from '@unhead/react';
 
@@ -29,11 +29,6 @@ function AdminUsersList () {
       </Head>
       <Container>
         <Title mb='md'>Manage Users</Title>
-        <Group mb='lg'>
-          <Button component={Link} to='/admin/invites/new'>
-            Invite a new User
-          </Button>
-        </Group>
         <Title order={2}>Users</Title>
         <Table.ScrollContainer>
           <Table striped highlightOnHover>

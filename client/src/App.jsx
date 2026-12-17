@@ -16,7 +16,6 @@ import AppTheme from './AppTheme';
 import Header from './Header';
 import Home from './Home';
 import Login from './Login';
-import InvitesRoutes from './Invites/InvitesRoutes';
 import PasswordsRoutes from './Passwords/PasswordsRoutes';
 import VerifyEmail from './VerifyEmail';
 import Register from './Register';
@@ -58,7 +57,6 @@ function App () {
                           <Route path='/login' element={<Login />} />
                           <Route path='/passwords/*' element={<PasswordsRoutes />} />
                           <Route path='/verify-email/:token' element={<VerifyEmail />} />
-                          <Route path='/invites/*' element={<InvitesRoutes />} />
                           {staticContext?.env?.VITE_FEATURE_REGISTRATION === 'true' && <Route path='/register' element={<Register />} />}
                           <Route path='/account/*' element={<UsersRoutes />} />
                           <Route

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { Box, Button, Container, Fieldset, Group, Stack, TextInput, Title } from '@mantine/core';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { Container, Title } from '@mantine/core';
+import { useMutation } from '@tanstack/react-query';
 import { Head } from '@unhead/react';
 
 import { authClient } from 'src/AuthContext';

@@ -1,17 +1,15 @@
-import { useEffect, useState } from 'react';
-import { useLocation, useParams } from 'react-router';
-import { Alert, Button, Checkbox, Container, Fieldset, Grid, Group, Stack, TextInput, Title } from '@mantine/core';
+import { useEffect } from 'react';
+import { useParams } from 'react-router';
+import { Alert, Button, Container, Fieldset, Grid, Group, Stack, TextInput, Title } from '@mantine/core';
 import { hasLength, isEmail, isNotEmpty, useForm } from '@mantine/form';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Head } from '@unhead/react';
 
-import Api from '../Api';
 import { authClient, useAuthContext } from '../AuthContext';
 import PhotoInput from '../Components/PhotoInput';
 
 function UserForm () {
   const authContext = useAuthContext();
-  const location = useLocation();
   const params = useParams();
   const userId = params.userId ?? authContext.user.id;
 
