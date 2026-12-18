@@ -60,9 +60,9 @@ function AdminUsersList () {
                 </Table.Tr>}
               {!isLoading && users?.map((user) => (
                 <Table.Tr key={user.id}>
-                  <Table.Td>{user.firstName}</Table.Td>
-                  <Table.Td>{user.lastName}</Table.Td>
-                  <Table.Td>
+                  <Table.Td td={user.banned ? 'line-through' : ''}>{user.firstName}</Table.Td>
+                  <Table.Td td={user.banned ? 'line-through' : ''}>{user.lastName}</Table.Td>
+                  <Table.Td td={user.banned ? 'line-through' : ''}>
                     <Anchor href={`mailto:${user.email}`}>{user.email}</Anchor>
                   </Table.Td>
                   <Table.Td>{capitalize(user.role)}</Table.Td>

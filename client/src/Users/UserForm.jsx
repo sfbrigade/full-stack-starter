@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation, useParams } from 'react-router';
-import { Alert, Button, Container, Fieldset, Grid, Group, Radio, Stack, TextInput, Title } from '@mantine/core';
+import { Alert, Button, Container, Fieldset, Grid, Group, Radio, Stack, Textarea, TextInput, Title } from '@mantine/core';
 import { hasLength, isEmail, isNotEmpty, useForm } from '@mantine/form';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Head } from '@unhead/react';
@@ -80,12 +80,21 @@ function UserForm () {
     }
   });
 
+  const banForm = useForm({
+    mode: 'uncontrolled',
+    initialValues: {
+      banned: data?.banned ?? false,
+      banReason: data?.banReason ?? ''
+    }
+  });
+
   useEffect(() => {
     if (data) {
-      const { firstName, lastName, email, role, image, imageUrl } = data;
+      const { firstName, lastName, email, role, image, imageUrl, banned, banReason } = data;
       profileForm.initialize({ firstName, lastName, image, imageUrl });
       emailForm.initialize({ email });
       roleForm.initialize({ role });
+      banForm.initialize({ banned, banReason });
     }
   }, [data]);
 
@@ -178,6 +187,39 @@ function UserForm () {
     }
   });
 
+  const onSubmitBanMutation = useMutation({
+    mutationFn: async (values) => {
+      const { data, error } = await authClient.admin.banUser({
+        ...values,
+        userId
+      });
+      if (error) {
+        throw error;
+      }
+      return data;
+    },
+    onSuccess: (data) => {
+      const { banned, banReason } = data.user ?? { };
+      banForm.setValues({ banned, banReason });
+    }
+  });
+
+  const onSubmitUnbanMutation = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await authClient.admin.unbanUser({
+        userId
+      });
+      if (error) {
+        throw error;
+      }
+      return data;
+    },
+    onSuccess: (data) => {
+      const { banned, banReason } = data.user ?? { };
+      banForm.setValues({ banned, banReason });
+    }
+  });
+
   return (
     <>
       <Head>
@@ -187,32 +229,70 @@ function UserForm () {
         <Title mb='md'>{params.userId ? `${data?.firstName} ${data?.lastName}` : 'My Account'}</Title>
         <Grid>
           <Grid.Col span={{ base: 12, md: 6 }}>
-            <form onSubmit={profileForm.onSubmit(onSubmitProfileMutation.mutateAsync)}>
-              <Fieldset legend='Profile' disabled={isLoading || onSubmitProfileMutation.isLoading}>
-                <Stack>
-                  {profileForm.errors?._form && <Alert color='red'>{profileForm.errors._form}</Alert>}
-                  {onSubmitProfileMutation.isSuccess && <Alert>Profile updated!</Alert>}
-                  <PhotoInput
-                    {...profileForm.getInputProps('image')}
-                    label='Image'
-                    valueUrl={profileForm.getValues().imageUrl}
-                  />
-                  <TextInput
-                    {...profileForm.getInputProps('firstName')}
-                    key={profileForm.key('firstName')}
-                    label='First name'
-                  />
-                  <TextInput
-                    {...profileForm.getInputProps('lastName')}
-                    key={profileForm.key('lastName')}
-                    label='Last name'
-                  />
-                  <Group>
-                    <Button disabled={onSubmitProfileMutation.isPending} type='submit'>Submit</Button>
-                  </Group>
-                </Stack>
-              </Fieldset>
-            </form>
+            <Stack>
+              <form onSubmit={profileForm.onSubmit(onSubmitProfileMutation.mutateAsync)}>
+                <Fieldset legend='Profile' disabled={isLoading || onSubmitProfileMutation.isLoading}>
+                  <Stack>
+                    {profileForm.errors?._form && <Alert color='red'>{profileForm.errors._form}</Alert>}
+                    {onSubmitProfileMutation.isSuccess && <Alert>Profile updated!</Alert>}
+                    <PhotoInput
+                      {...profileForm.getInputProps('image')}
+                      label='Image'
+                      valueUrl={profileForm.getValues().imageUrl}
+                    />
+                    <TextInput
+                      {...profileForm.getInputProps('firstName')}
+                      key={profileForm.key('firstName')}
+                      label='First name'
+                    />
+                    <TextInput
+                      {...profileForm.getInputProps('lastName')}
+                      key={profileForm.key('lastName')}
+                      label='Last name'
+                    />
+                    <Group>
+                      <Button disabled={onSubmitProfileMutation.isPending} type='submit'>Submit</Button>
+                    </Group>
+                  </Stack>
+                </Fieldset>
+              </form>
+              {params.userId &&
+                <>
+                  <form onSubmit={roleForm.onSubmit(onSubmitRoleMutation.mutateAsync)}>
+                    <Fieldset legend='Role' disabled={isLoading || onSubmitRoleMutation.isLoading || params.userId === authContext.user.id}>
+                      <Stack>
+                        {roleForm.errors?._form && <Alert color='red'>{roleForm.errors._form}</Alert>}
+                        {onSubmitRoleMutation.isSuccess && <Alert>Role changed!</Alert>}
+                        <Radio.Group
+                          {...roleForm.getInputProps('role')}
+                          key={roleForm.key('role')}
+                        >
+                          <Group>
+                            <Radio value='user' label='User' onChange={(e) => e.target.form.requestSubmit()} />
+                            <Radio value='admin' label='Admin' onChange={(e) => e.target.form.requestSubmit()} />
+                          </Group>
+                        </Radio.Group>
+                      </Stack>
+                    </Fieldset>
+                  </form>
+                  <form onSubmit={banForm.onSubmit(onSubmitBanMutation.mutateAsync)}>
+                    <Fieldset legend='Ban' disabled={isLoading || onSubmitBanMutation.isLoading || params.userId === authContext.user.id}>
+                      <Stack>
+                        <Textarea
+                          {...banForm.getInputProps('banReason')}
+                          key={banForm.key('banReason')}
+                          label='Reason'
+                          disabled={banForm.getValues().banned}
+                        />
+                        <Group>
+                          {!banForm.getValues().banned && <Button disabled={onSubmitBanMutation.isPending} type='submit' color='red'>Ban User</Button>}
+                          {banForm.getValues().banned && <Button disabled={onSubmitUnbanMutation.isPending} type='button' onClick={() => onSubmitUnbanMutation.mutateAsync()} color='green'>Unban User</Button>}
+                        </Group>
+                      </Stack>
+                    </Fieldset>
+                  </form>
+                </>}
+            </Stack>
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 6 }}>
             <Stack>
@@ -257,24 +337,6 @@ function UserForm () {
                   </Stack>
                 </Fieldset>
               </form>
-              {params.userId &&
-                <form onSubmit={roleForm.onSubmit(onSubmitRoleMutation.mutateAsync)}>
-                  <Fieldset legend='Role' disabled={isLoading || onSubmitRoleMutation.isLoading || params.userId === authContext.user.id}>
-                    <Stack>
-                      {roleForm.errors?._form && <Alert color='red'>{roleForm.errors._form}</Alert>}
-                      {onSubmitRoleMutation.isSuccess && <Alert>Role changed!</Alert>}
-                      <Radio.Group
-                        {...roleForm.getInputProps('role')}
-                        key={roleForm.key('role')}
-                      >
-                        <Group>
-                          <Radio value='user' label='User' onChange={(e) => e.target.form.requestSubmit()} />
-                          <Radio value='admin' label='Admin' onChange={(e) => e.target.form.requestSubmit()} />
-                        </Group>
-                      </Radio.Group>
-                    </Stack>
-                  </Fieldset>
-                </form>}
             </Stack>
           </Grid.Col>
         </Grid>
