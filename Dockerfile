@@ -1,4 +1,4 @@
-FROM dhi.io/node:24.20-debian13-dev AS dev
+FROM node:26.15.1-trixie
 
 # Set an env variable for the location of the app files
 ENV APP_HOME=/opt/node/app
