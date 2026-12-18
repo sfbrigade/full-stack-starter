@@ -83,28 +83,20 @@ export class User extends Base {
   }
 
   async sendPasswordResetEmail (token) {
-    const { firstName } = this;
     return mailer.send({
-      message: {
-        to: this.fullNameAndEmail,
-      },
-      template: 'password-reset',
-      locals: {
-        firstName,
+      to: this.fullNameAndEmail,
+      template: 'PasswordReset',
+      props: {
         url: `${process.env.BASE_URL}/passwords/reset/${token}`,
       },
     });
   }
 
   async sendVerificationEmail (token) {
-    const { firstName } = this;
     return mailer.send({
-      message: {
-        to: this.fullNameAndEmail,
-      },
-      template: 'verify-email',
-      locals: {
-        firstName,
+      to: this.fullNameAndEmail,
+      template: 'VerifyEmail',
+      props: {
         url: `${process.env.BASE_URL}/verify-email/${token}`,
       },
     });

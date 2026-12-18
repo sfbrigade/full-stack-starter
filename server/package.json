@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "prisma migrate deploy; prisma db push --accept-data-loss; npm run prisma:generate; fastify start -w -l info -P app.js",
+    "email:dev": "email dev",
     "lint": "eslint --fix",
     "lint:check": "eslint",
     "pretest": "eslint",
@@ -15,6 +16,7 @@
     "prisma:studio": "prisma studio",
     "start": "fastify start -l info app.js",
     "test": "node --test-concurrency 1 --test $(find test -name '*.test.js')",
+    "tsc": "tsc",
     "tsc:watch": "tsc --watch --preserveWatchOutput"
   },
   "license": "AGPL-3.0-only",
@@ -34,7 +36,6 @@
     "better-auth": "^1.7.30",
     "dotenv": "^18.0.3",
     "ejs": "^6.0.1",
-    "email-templates": "^13.0.1",
     "es-toolkit": "^1.52.0",
     "fastify": "^5.12.10",
     "fastify-plugin": "^6.0.1",
@@ -43,12 +44,14 @@
     "inflection": "^3.0.2",
     "luxon": "^3.7.2",
     "mime-types": "^3.0.2",
-    "nodemailer": "^8.0.4",
+    "nodemailer": "^10.6.7",
     "pm2": "^6.0.14",
+    "react-email": "^6.11.21",
     "zod": "^4.6.7",
     "zod-openapi": "^6.0.2"
   },
   "devDependencies": {
+    "@react-email/ui": "^6.11.21",
     "@sfcivictech/prisma-fixtures": "^1.0.0",
     "@testcontainers/postgresql": "^12.1.0",
     "c8": "^12.0.0",

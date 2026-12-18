@@ -1,6 +1,6 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 
-import { Prisma, PrismaClient } from './generated/prisma/client.js';
+import { Prisma, PrismaClient } from '../dist/prisma/generated/prisma/client.js';
 
 export { Prisma, PrismaPg, PrismaClient };
 
