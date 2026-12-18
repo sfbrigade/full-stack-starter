@@ -7,11 +7,12 @@ import { useStaticContext } from './StaticContext';
 function Header ({ opened, close, toggle }) {
   const navigate = useNavigate();
   const staticContext = useStaticContext();
-  const { user } = useAuthContext();
+  const { user, setUser } = useAuthContext();
 
   async function onLogout (event) {
     event.preventDefault();
     await authClient.signOut();
+    setUser(null);
     close();
     navigate('/');
   }
