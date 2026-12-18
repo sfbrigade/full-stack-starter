@@ -1,6 +1,11 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
+import { createAuthClient } from 'better-auth/react';
 
-import { useStaticContext } from './StaticContext';
+import { useStaticContext } from '/src/StaticContext';
+import { User } from '/src/Models/User';
+
+export const authClient = createAuthClient();
+const { useSession } = authClient;
 
 export const authContext = createContext();
 
@@ -10,7 +15,19 @@ export function useAuthContext () {
 
 export function AuthContextValue () {
   const staticContext = useStaticContext();
-  const [user, setUser] = useState(staticContext.authContext?.user);
+  const { data: session } = useSession();
+
+  const [user, setUserInternal] = useState(staticContext.authContext?.user ? new User(staticContext.authContext.user) : null);
+  const setUser = (data) => {
+    setUserInternal(data ? new User(data) : null);
+  };
+
+  useEffect(() => {
+    if (session) {
+      setUser(session.user);
+    }
+  }, [session]);
+
   return {
     user,
     setUser,
