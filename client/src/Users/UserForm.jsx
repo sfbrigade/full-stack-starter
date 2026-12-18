@@ -199,7 +199,7 @@ function UserForm () {
       return data;
     },
     onSuccess: (data) => {
-      const { banned, banReason } = data.user ?? { };
+      const { banned, banReason } = data.user ?? {};
       banForm.setValues({ banned, banReason });
     }
   });
@@ -215,7 +215,7 @@ function UserForm () {
       return data;
     },
     onSuccess: (data) => {
-      const { banned, banReason } = data.user ?? { };
+      const { banned, banReason } = data.user ?? {};
       banForm.setValues({ banned, banReason });
     }
   });
@@ -319,12 +319,13 @@ function UserForm () {
                   <Stack>
                     {passwordForm.errors?._form && <Alert color='red'>{passwordForm.errors._form}</Alert>}
                     {onSubmitPasswordMutation.isSuccess && <Alert>Password changed!</Alert>}
-                    {!params.userId && <TextInput
-                      {...passwordForm.getInputProps('currentPassword')}
-                      key={passwordForm.key('currentPassword')}
-                      label='Current Password'
-                      type='password'
-                                       />}
+                    {!params.userId &&
+                      <TextInput
+                        {...passwordForm.getInputProps('currentPassword')}
+                        key={passwordForm.key('currentPassword')}
+                        label='Current Password'
+                        type='password'
+                      />}
                     <TextInput
                       {...passwordForm.getInputProps('newPassword')}
                       key={passwordForm.key('newPassword')}
