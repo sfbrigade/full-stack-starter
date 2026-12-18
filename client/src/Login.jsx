@@ -2,11 +2,10 @@ import { useEffect } from 'react';
 import { useNavigate, Link, useLocation, useSearchParams } from 'react-router';
 import { Alert, Box, Button, Container, Fieldset, Group, Stack, TextInput, Title } from '@mantine/core';
 import { hasLength, isEmail, useForm } from '@mantine/form';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { Head } from '@unhead/react';
 
-import Api from './Api';
-import { useAuthContext } from './AuthContext';
+import { authClient, useAuthContext } from './AuthContext';
 import { useStaticContext } from './StaticContext';
 
 function Login () {
@@ -15,7 +14,6 @@ function Login () {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
 
   const from = location.state?.from || searchParams.get('from') || '/';
 
@@ -38,10 +36,24 @@ function Login () {
   });
 
   const onSubmitMutation = useMutation({
-    mutationFn: ({ email, password }) => Api.auth.login(email, password),
-    onSuccess: (response) => queryClient.setQueryData(['users', 'me'], response.data),
-    onError: (errors) => form.setErrors(errors),
-    onSettled: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
+    mutationFn: async function ({ email, password }) {
+      const { data, error } = await authClient.signIn.email({
+        email,
+        password
+      });
+      if (error) {
+        throw error;
+      }
+      return data;
+    },
+    onSuccess: () => { },
+    onError: (error) => {
+      form.setErrors({
+        email: error.message,
+        password: error.message
+      });
+    },
+    onSettled: () => window.scrollTo({ top: 0, behavior: 'smooth' })
   });
 
   return (

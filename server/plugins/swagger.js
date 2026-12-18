@@ -31,7 +31,7 @@ export default fp(async (fastify) => {
   await fastify.register(swagger, {
     openapi: {
       info: {
-        title: 'Full Stack Starter API',
+        title: process.env.VITE_SITE_TITLE,
         version,
       },
       servers: [
@@ -45,5 +45,17 @@ export default fp(async (fastify) => {
   });
   await fastify.register(scalar, {
     routePrefix: '/api/reference',
+    configuration: {
+      sources: [
+        {
+          url: '/api/reference/openapi.json',
+          title: process.env.VITE_SITE_TITLE
+        },
+        {
+          url: '/api/auth/open-api/generate-schema',
+          title: 'Better Auth'
+        }
+      ]
+    }
   });
 });

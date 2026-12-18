@@ -4,7 +4,7 @@ import { isEmail, useForm } from '@mantine/form';
 import { useMutation } from '@tanstack/react-query';
 import { Head } from '@unhead/react';
 
-import Api from '../Api';
+import { authClient } from '/src/AuthContext';
 
 function ForgotPassword () {
   const navigate = useNavigate();
@@ -19,9 +19,19 @@ function ForgotPassword () {
   });
 
   const onSubmitMutation = useMutation({
-    mutationFn: (values) => Api.passwords.reset(values.email),
+    mutationFn: async ({ email }) => {
+      const { data, error } = await authClient.requestPasswordReset({
+        email
+      });
+      if (error) {
+        throw error;
+      }
+      return data;
+    },
     onSuccess: () => navigate('/login', { state: { flash: 'Please check your email in a few minutes for a reset password link.' } }),
-    onError: (errors) => form.setErrors(errors),
+    onError: (error) => form.setErrors({
+      email: error.message
+    }),
     onSettled: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
   });
 

@@ -1,6 +1,4 @@
-import bcrypt from 'bcrypt';
-import crypto from 'crypto';
-import { z } from 'zod';
+import * as z from 'zod';
 
 import Base from './base.js';
 import mailer from '#lib/mailer.js';
@@ -15,59 +13,63 @@ const UserAttributesSchema = z.object({
     .string()
     .min(2, 'Last name must be between 2 and 30 characters long')
     .max(30, 'Last name must be between 2 and 30 characters long'),
-  email: z.string().email('Please enter a valid email address.'),
+  name: z
+    .string()
+    .optional(),
+  image: z.string().optional().nullable(),
 });
+
+const UserMinPasswordLength = 8;
+const UserMaxPasswordLength = 128;
 
 const UserPasswordSchema = z
   .string()
-  .min(8, 'Password must be at least 8 characters long')
-  .regex(
-    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/,
-    'Password must include uppercase, lowercase, number, and special characters'
-  );
+  .min(UserMinPasswordLength, `Password must be at least ${UserMinPasswordLength} characters long`)
+  .max(UserMaxPasswordLength, `Password must be less than ${UserMaxPasswordLength} characters long`);
 
-const UserRegisterSchema = UserAttributesSchema.extend({
-  password: UserPasswordSchema,
-  inviteId: z.string().uuid().optional(),
+const UserSignUpSchema = UserAttributesSchema.extend({
+  email: z.email('Please enter a valid email address.'),
+  password: UserPasswordSchema
 });
+
+const UserUpdateSchema = UserAttributesSchema.partial();
 
 const UserResponseSchema = UserAttributesSchema.extend({
-  id: z.string().uuid(),
-  picture: z.string().nullable(),
-  pictureUrl: z.string().nullable(),
-  isAdmin: z.boolean(),
+  id: z.uuid(),
+  email: z.email('Please enter a valid email address.'),
+  emailVerified: z.boolean(),
+  imageUrl: z.string().nullable(),
+  role: z.string().nullable(),
+  banned: z.boolean().nullable(),
+  banReason: z.string().nullable(),
+  banExpires: z.coerce.date().nullable(),
   createdAt: z.coerce.date(),
-  updatedAt: z.coerce.date(),
-  deactivatedAt: z.coerce.date().nullable(),
+  updatedAt: z.coerce.date()
 });
 
-const UserUpdateSchema = UserAttributesSchema.extend({
-  password: UserPasswordSchema.or(z.literal('')),
-  picture: z.string().nullable(),
-  isAdmin: z.boolean(),
-  deactivatedAt: z.coerce.date().nullable(),
-}).partial();
-
 export class User extends Base {
+  static AttributesSchema = UserAttributesSchema;
+  static MinPasswordLength = UserMinPasswordLength;
+  static MaxPasswordLength = UserMaxPasswordLength;
   static PasswordSchema = UserPasswordSchema;
-  static RegisterSchema = UserRegisterSchema;
-  static ResponseSchema = UserResponseSchema;
+  static SignUpSchema = UserSignUpSchema;
   static UpdateSchema = UserUpdateSchema;
+  static ResponseSchema = UserResponseSchema;
 
   constructor (data) {
     super(Prisma.UserScalarFieldEnum, data);
   }
 
-  get pictureUrl () {
-    return this.getAssetUrl('picture');
+  get imageUrl () {
+    return this.getAssetUrl('image');
   }
 
   get isActive () {
-    return !this.deactivatedAt;
+    return !this.banned;
   }
 
-  get isPasswordResetTokenValid () {
-    return new Date() <= new Date(this.passwordResetExpiresAt);
+  get isAdmin () {
+    return this.role.split(',').includes('admin');
   }
 
   get fullNameAndEmail () {
@@ -76,13 +78,12 @@ export class User extends Base {
       .replace(/ {2,}/g, ' ');
   }
 
-  generatePasswordResetToken () {
-    this.passwordResetToken = crypto.randomUUID();
+  toJSON () {
+    return UserResponseSchema.parse(this);
   }
 
-  async sendPasswordResetEmail () {
+  async sendPasswordResetEmail (token) {
     const { firstName } = this;
-    const url = `${process.env.BASE_URL}/passwords/reset/${this.passwordResetToken}`;
     return mailer.send({
       message: {
         to: this.fullNameAndEmail,
@@ -90,17 +91,23 @@ export class User extends Base {
       template: 'password-reset',
       locals: {
         firstName,
-        url,
+        url: `${process.env.BASE_URL}/passwords/reset/${token}`,
       },
     });
   }
 
-  async setPassword (password) {
-    this.hashedPassword = await bcrypt.hash(password, 10);
-  }
-
-  async comparePassword (password) {
-    return bcrypt.compare(password, this.hashedPassword);
+  async sendVerificationEmail (token) {
+    const { firstName } = this;
+    return mailer.send({
+      message: {
+        to: this.fullNameAndEmail,
+      },
+      template: 'verify-email',
+      locals: {
+        firstName,
+        url: `${process.env.BASE_URL}/verify-email/${token}`,
+      },
+    });
   }
 }
 

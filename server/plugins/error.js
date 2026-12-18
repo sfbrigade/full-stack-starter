@@ -1,6 +1,6 @@
 import fp from 'fastify-plugin';
 import { StatusCodes } from 'http-status-codes';
-import { z } from 'zod';
+import * as z from 'zod';
 
 /**
  * This plugin adds custom error handling for ZodError validation errors.
@@ -14,7 +14,7 @@ export default fp(async (fastify) => {
       message: z.string()
     })),
   }));
-  fastify.setErrorHandler(function (error, request, reply) {
+  fastify.setErrorHandler(function (error, _, reply) {
     if (error.validation) {
       return reply.status(StatusCodes.UNPROCESSABLE_ENTITY).send({
         statusCode: StatusCodes.UNPROCESSABLE_ENTITY,
