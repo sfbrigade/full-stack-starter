@@ -14,9 +14,9 @@ export function createClient (connectionString) {
     name: 'paginate',
     model: {
       $allModels: {
-        async paginate ({ page, perPage, include, ...options }) {
-          const take = parseInt(perPage, 10);
-          const skip = (parseInt(page, 10) - 1) * take;
+        async paginate ({ offset, limit, include, ...options }) {
+          const take = parseInt(limit, 10);
+          const skip = parseInt(offset, 10);
           const context = Prisma.getExtensionContext(this);
           const total = await context.count(options);
           const records = await context.findMany({

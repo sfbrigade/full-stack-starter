@@ -39,7 +39,6 @@ function AdminUsersList () {
       </Head>
       <Container>
         <Title mb='md'>Manage Users</Title>
-        <Title order={2}>Users</Title>
         <Table.ScrollContainer>
           <Table striped highlightOnHover>
             <Table.Thead>

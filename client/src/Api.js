@@ -74,6 +74,20 @@ const Api = {
       return instance.put(url, file, { headers });
     },
   },
+  admin: {
+    organizations: {
+      list ({ offset, limit }) {
+        const params = {};
+        if (offset) {
+          params.offset = offset;
+        }
+        if (limit) {
+          params.limit = limit;
+        }
+        return instance.get('/api/admin/organizations', { params });
+      }
+    }
+  }
 };
 
 export default Api;
