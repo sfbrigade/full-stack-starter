@@ -162,7 +162,26 @@ export function createAuth (prisma) {
     plugins: [
       admin(),
       openAPI(),
-      organization()
+      organization({
+        schema: {
+          organization: {
+            modelName: 'Organization'
+          },
+          member: {
+            modelName: 'Member'
+          },
+          invitation: {
+            modelName: 'Invitation'
+          },
+          session: {
+            modelName: 'Session'
+          },
+        },
+        allowUserToCreateOrganization: async (data) => {
+          const user = new User(data);
+          return user.idAdmin;
+        }
+      })
     ]
   };
 

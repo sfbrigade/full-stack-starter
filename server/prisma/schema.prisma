@@ -31,7 +31,6 @@ model User {
   accounts      Account[]
   members       Member[]
   invitations   Invitation[]
-  teamMembers   TeamMember[]
 }
 
 model Session {
@@ -40,8 +39,6 @@ model Session {
   userId               String        @db.Uuid
   activeOrganization   Organization? @relation(fields: [activeOrganizationId], references: [id])
   activeOrganizationId String?       @db.Uuid
-  activeTeam           Team?         @relation(fields: [activeTeamId], references: [id])
-  activeTeamId         String?       @db.Uuid
   token                String        @unique
   expiresAt            DateTime      @db.Timestamptz(3)
   ipAddress            String?
@@ -84,17 +81,15 @@ model Verification {
 }
 
 model Organization {
-  id                String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name              String
-  slug              String             @unique
-  logo              String?
-  metadata          String?
-  createdAt         DateTime           @db.Timestamptz(3)
-  members           Member[]
-  invitations       Invitation[]
-  organizationRoles OrganizationRole[]
-  teams             Team[]
-  sessions          Session[]
+  id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String
+  slug        String       @unique
+  logo        String?
+  metadata    String?
+  createdAt   DateTime     @db.Timestamptz(3)
+  members     Member[]
+  invitations Invitation[]
+  sessions    Session[]
 }
 
 model Member {
@@ -109,8 +104,6 @@ model Member {
 
 model Invitation {
   id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  team           Team?        @relation(fields: [teamId], references: [id])
-  teamId         String?      @db.Uuid
   email          String
   inviter        User         @relation(fields: [inviterId], references: [id])
   inviterId      String       @db.Uuid
@@ -120,37 +113,4 @@ model Invitation {
   status         String
   createdAt      DateTime     @db.Timestamptz(3)
   expiresAt      DateTime     @db.Timestamptz(3)
-}
-
-model OrganizationRole {
-  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  organization   Organization @relation(fields: [organizationId], references: [id])
-  organizationId String       @db.Uuid
-  role           String
-  permission     String
-  createdAt      DateTime     @db.Timestamptz(3)
-  updatedAt      DateTime?    @db.Timestamptz(3)
-}
-
-model Team {
-  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name           String
-  memberCount    Int
-  organization   Organization @relation(fields: [organizationId], references: [id])
-  organizationId String       @db.Uuid
-  createdAt      DateTime     @db.Timestamptz(3)
-  updatedAt      DateTime?    @db.Timestamptz(3)
-  teamMembers    TeamMember[]
-  sessions       Session[]
-  invitations    Invitation[]
-}
-
-model TeamMember {
-  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  team          Team      @relation(fields: [teamId], references: [id])
-  teamId        String    @db.Uuid
-  user          User      @relation(fields: [userId], references: [id])
-  userId        String    @db.Uuid
-  membershipKey String?
-  createdAt     DateTime? @db.Timestamptz(3)
 }
