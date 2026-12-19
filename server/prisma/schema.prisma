@@ -14,34 +14,41 @@ datasource db {
 }
 
 model User {
-  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   firstName     String
   lastName      String
   name          String
-  email         String    @unique @db.Citext
-  emailVerified Boolean   @default(false)
+  email         String       @unique @db.Citext
+  emailVerified Boolean      @default(false)
   image         String?
-  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
-  updatedAt     DateTime  @updatedAt @db.Timestamptz(3)
-  role          String    @default("user")
-  banned        Boolean   @default(false)
+  createdAt     DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime     @updatedAt @db.Timestamptz(3)
+  role          String       @default("user")
+  banned        Boolean      @default(false)
   banReason     String?
-  banExpires    DateTime? @db.Timestamptz(3)
+  banExpires    DateTime?    @db.Timestamptz(3)
   sessions      Session[]
   accounts      Account[]
+  members       Member[]
+  invitations   Invitation[]
+  teamMembers   TeamMember[]
 }
 
 model Session {
-  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  user           User     @relation(fields: [userId], references: [id])
-  userId         String   @db.Uuid
-  token          String   @unique
-  expiresAt      DateTime @db.Timestamptz(3)
-  ipAddress      String?
-  userAgent      String?
-  impersonatedBy String?
-  createdAt      DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
+  id                   String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user                 User          @relation(fields: [userId], references: [id])
+  userId               String        @db.Uuid
+  activeOrganization   Organization? @relation(fields: [activeOrganizationId], references: [id])
+  activeOrganizationId String?       @db.Uuid
+  activeTeam           Team?         @relation(fields: [activeTeamId], references: [id])
+  activeTeamId         String?       @db.Uuid
+  token                String        @unique
+  expiresAt            DateTime      @db.Timestamptz(3)
+  ipAddress            String?
+  userAgent            String?
+  impersonatedBy       String?
+  createdAt            DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime      @updatedAt @db.Timestamptz(3)
 
   @@index([userId])
 }
@@ -74,4 +81,76 @@ model Verification {
   updatedAt  DateTime @db.Timestamptz(3)
 
   @@index([identifier])
+}
+
+model Organization {
+  id                String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name              String
+  slug              String             @unique
+  logo              String?
+  metadata          String?
+  createdAt         DateTime           @db.Timestamptz(3)
+  members           Member[]
+  invitations       Invitation[]
+  organizationRoles OrganizationRole[]
+  teams             Team[]
+  sessions          Session[]
+}
+
+model Member {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user           User         @relation(fields: [userId], references: [id])
+  userId         String       @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String       @db.Uuid
+  role           String
+  createdAt      DateTime     @db.Timestamptz(3)
+}
+
+model Invitation {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  team           Team?        @relation(fields: [teamId], references: [id])
+  teamId         String?      @db.Uuid
+  email          String
+  inviter        User         @relation(fields: [inviterId], references: [id])
+  inviterId      String       @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String       @db.Uuid
+  role           String?
+  status         String
+  createdAt      DateTime     @db.Timestamptz(3)
+  expiresAt      DateTime     @db.Timestamptz(3)
+}
+
+model OrganizationRole {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String       @db.Uuid
+  role           String
+  permission     String
+  createdAt      DateTime     @db.Timestamptz(3)
+  updatedAt      DateTime?    @db.Timestamptz(3)
+}
+
+model Team {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name           String
+  memberCount    Int
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String       @db.Uuid
+  createdAt      DateTime     @db.Timestamptz(3)
+  updatedAt      DateTime?    @db.Timestamptz(3)
+  teamMembers    TeamMember[]
+  sessions       Session[]
+  invitations    Invitation[]
+}
+
+model TeamMember {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  team          Team      @relation(fields: [teamId], references: [id])
+  teamId        String    @db.Uuid
+  user          User      @relation(fields: [userId], references: [id])
+  userId        String    @db.Uuid
+  membershipKey String?
+  createdAt     DateTime? @db.Timestamptz(3)
 }

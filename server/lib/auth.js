@@ -1,7 +1,7 @@
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { createAuthMiddleware, getSessionFromCtx, isAPIError } from 'better-auth/api';
-import { admin, customSession, openAPI } from 'better-auth/plugins';
+import { admin, customSession, openAPI, organization } from 'better-auth/plugins';
 import Fastify from 'fastify';
 
 import { prisma } from '#prisma/client.js';
@@ -161,7 +161,8 @@ export function createAuth (prisma) {
     // Additional plug-ins config
     plugins: [
       admin(),
-      openAPI()
+      openAPI(),
+      organization()
     ]
   };
 

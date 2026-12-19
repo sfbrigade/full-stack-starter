@@ -1,10 +1,16 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { createAuthClient } from 'better-auth/react';
+import { organizationClient } from 'better-auth/client/plugins';
 
 import { useStaticContext } from '/src/StaticContext';
 import { User } from '/src/Models/User';
 
-export const authClient = createAuthClient();
+export const authClient = createAuthClient({
+  plugins: [
+    organizationClient()
+  ]
+});
+
 const { useSession } = authClient;
 
 export const authContext = createContext();
