@@ -27,7 +27,7 @@ test('/api/auth', async (t) => {
       );
       assert.deepStrictEqual(
         mail.subject,
-        `Your ${process.env.VITE_SITE_TITLE} reset password request`
+        'Reset your password'
       );
 
       const user = await prisma.user.findUnique({ where: { email: 'regular.user@test.com' } });

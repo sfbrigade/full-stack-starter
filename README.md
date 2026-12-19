@@ -104,20 +104,27 @@ This project includes components with helpful developer tools, such as the follo
 
    NO live emails will be sent over the Internet.
 
-2. Prisma Studio
+2. React Email
+
+   Email templates are created in Typescript/React in the `server/emails` folder, and compiled into
+   Javascript for server-side rendering. To preview email templates for development, go to:
+
+   http://localhost:4444
+
+3. Prisma Studio
 
    The Prisma library includes a web interface for browsing the contents of the development database at:
 
    http://localhost:5555
 
-3. Scalar API Documentation Renderer
+4. Scalar API Documentation Renderer
 
    The Scalar library automatically generates web-based API documentation for the server based on the
    Swagger/OpenAPI schema definitions included with each route, viewable at:
 
    http://localhost:3333/api/reference
 
-4. RustFS
+5. RustFS
 
    The Docker Compose configuration includes the RustFS object storage server as a local development
    simulation of AWS S3. You can browse the contents of the storage server at:
