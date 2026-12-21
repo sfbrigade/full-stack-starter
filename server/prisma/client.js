@@ -11,7 +11,6 @@ export function createClient (connectionString) {
   return new PrismaClient({
     adapter
   }).$extends({
-    name: 'paginate',
     model: {
       $allModels: {
         async paginate ({ offset, limit, include, ...options }) {
@@ -27,6 +26,37 @@ export function createClient (connectionString) {
           });
           return { records, total };
         }
+      },
+      organization: {
+        async addOwner ({ organizationId, userId }) {
+          const context = Prisma.getExtensionContext(this);
+          const data = await context.$parent.user.findUnique({ where: { id: userId } });
+          if (data?.role?.split(',').includes('admin')) {
+            await context.$parent.member.upsert({
+              where: {
+                userId_organizationId: {
+                  userId,
+                  organizationId,
+                }
+              },
+              update: {
+                role: 'owner'
+              },
+              create: {
+                userId,
+                organizationId,
+                role: 'owner'
+              }
+            });
+          }
+        },
+        async removeOwner ({ organizationId, userId }) {
+          const context = Prisma.getExtensionContext(this);
+          const data = await context.$parent.user.findUnique({ where: { id: userId } });
+          if (data?.role?.split(',').includes('admin')) {
+            await context.$parent.member.delete({ where: { userId_organizationId: { userId, organizationId } } });
+          }
+        },
       }
     }
   });
