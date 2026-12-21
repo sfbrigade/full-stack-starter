@@ -1,14 +1,15 @@
-import { useEffect } from 'react';
-import { useLocation, useParams } from 'react-router';
-import { Alert, Button, Container, Fieldset, Grid, Group, Radio, Stack, Textarea, TextInput, Title } from '@mantine/core';
-import { hasLength, isEmail, isNotEmpty, useForm } from '@mantine/form';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useNavigate } from 'react-router';
+import { Alert, Button, Container, Fieldset, Grid, Group, Stack, TextInput, Title } from '@mantine/core';
+import { isNotEmpty, useForm } from '@mantine/form';
+import { useMutation } from '@tanstack/react-query';
 import { Head } from '@unhead/react';
 
-import { authClient, useAuthContext } from 'src/AuthContext';
+import Api from 'src/Api';
 import PhotoInput from 'src/Components/PhotoInput';
 
 function AdminNewOrganization () {
+  const navigate = useNavigate();
+
   const form = useForm({
     mode: 'uncontrolled',
     initialValues: {
@@ -25,14 +26,11 @@ function AdminNewOrganization () {
 
   const onSubmitMutation = useMutation({
     mutationFn: async (values) => {
-      let data;
+      const { data } = await Api.admin.organizations.create(values);
       return data;
     },
-    onError: (error) => {
-      error.errors?.forEach(({ path, message }) => {
-        form.setFieldError(path, message);
-      });
-    }
+    onSuccess: (data) => navigate(`/admin/organizations/${data.id}`),
+    onError: (errors) => form.setErrors(errors)
   });
 
   return (

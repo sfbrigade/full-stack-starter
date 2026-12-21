@@ -46,7 +46,6 @@ function calculateLastPage (response, page) {
   return newLastPage;
 }
 
-// eslint-disable-next-line no-unused-vars
 function handleError (error) {
   const errors = {};
   if (error.response?.status === StatusCodes.UNPROCESSABLE_ENTITY) {
@@ -85,6 +84,9 @@ const Api = {
           params.limit = limit;
         }
         return instance.get('/api/admin/organizations', { params });
+      },
+      create (data) {
+        return instance.post('/api/admin/organizations', data).catch(handleError);
       }
     }
   }
