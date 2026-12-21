@@ -74,7 +74,7 @@ model Verification {
   identifier String
   value      String
   expiresAt  DateTime @db.Timestamptz(3)
-  createdAt  DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
   updatedAt  DateTime @db.Timestamptz(3)
 
   @@index([identifier])
@@ -86,7 +86,7 @@ model Organization {
   slug        String       @unique
   logo        String?
   metadata    String?
-  createdAt   DateTime     @db.Timestamptz(3)
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
   members     Member[]
   invitations Invitation[]
   sessions    Session[]
@@ -99,7 +99,7 @@ model Member {
   organization   Organization @relation(fields: [organizationId], references: [id])
   organizationId String       @db.Uuid
   role           String
-  createdAt      DateTime     @db.Timestamptz(3)
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
 }
 
 model Invitation {
@@ -111,6 +111,6 @@ model Invitation {
   organizationId String       @db.Uuid
   role           String?
   status         String
-  createdAt      DateTime     @db.Timestamptz(3)
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
   expiresAt      DateTime     @db.Timestamptz(3)
 }

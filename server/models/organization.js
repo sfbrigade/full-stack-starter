@@ -9,7 +9,7 @@ const OrganizationAttributesSchema = z.object({
     .string()
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Only lowercase letters, numbers, and hyphens allowed'),
   logo: z.string().optional().nullable(),
-  metadata: z.string().optional().nullable(),
+  metadata: z.record(z.string(), z.unknown).optional().nullable(),
 });
 
 const OrganizationUpdateSchema = OrganizationAttributesSchema.partial();
@@ -30,7 +30,7 @@ export class Organization extends Base {
   }
 
   get logoUrl () {
-    return this.getAssetUrl('image');
+    return this.getAssetUrl('logo');
   }
 
   toJSON () {

@@ -1,6 +1,9 @@
 -- AlterTable
 ALTER TABLE "Session" ADD COLUMN     "activeOrganizationId" UUID;
 
+-- AlterTable
+ALTER TABLE "Verification" ALTER COLUMN "createdAt" SET DEFAULT CURRENT_TIMESTAMP;
+
 -- CreateTable
 CREATE TABLE "Organization" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
@@ -8,7 +11,7 @@ CREATE TABLE "Organization" (
     "slug" TEXT NOT NULL,
     "logo" TEXT,
     "metadata" TEXT,
-    "createdAt" TIMESTAMPTZ(3) NOT NULL,
+    "createdAt" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "Organization_pkey" PRIMARY KEY ("id")
 );
@@ -19,7 +22,7 @@ CREATE TABLE "Member" (
     "userId" UUID NOT NULL,
     "organizationId" UUID NOT NULL,
     "role" TEXT NOT NULL,
-    "createdAt" TIMESTAMPTZ(3) NOT NULL,
+    "createdAt" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "Member_pkey" PRIMARY KEY ("id")
 );
@@ -32,7 +35,7 @@ CREATE TABLE "Invitation" (
     "organizationId" UUID NOT NULL,
     "role" TEXT,
     "status" TEXT NOT NULL,
-    "createdAt" TIMESTAMPTZ(3) NOT NULL,
+    "createdAt" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "expiresAt" TIMESTAMPTZ(3) NOT NULL,
 
     CONSTRAINT "Invitation_pkey" PRIMARY KEY ("id")

@@ -179,7 +179,7 @@ export function createAuth (prisma) {
         },
         allowUserToCreateOrganization: async (data) => {
           const user = new User(data);
-          return user.idAdmin;
+          return user.isAdmin;
         }
       })
     ]

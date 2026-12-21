@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router';
-import { Anchor, Container, Group, Loader, Table, Title } from '@mantine/core';
+import { Anchor, Button, Container, Group, Loader, Table, Title } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { Head } from '@unhead/react';
 
@@ -34,6 +34,9 @@ function AdminOrganizationsList () {
       </Head>
       <Container>
         <Title mb='md'>Manage Organizations</Title>
+        <Group mb='md'>
+          <Button component={Link} to='new'>New Organization</Button>
+        </Group>
         <Table.ScrollContainer>
           <Table striped highlightOnHover>
             <Table.Thead>
