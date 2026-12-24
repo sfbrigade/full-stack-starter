@@ -87,6 +87,12 @@ const Api = {
       },
       create (data) {
         return instance.post('/api/admin/organizations', data).catch(handleError);
+      },
+      get (organizationId) {
+        return instance.get(`/api/admin/organizations/${organizationId}`);
+      },
+      update (organizationId, data) {
+        return instance.patch(`/api/admin/organizations/${organizationId}`, data).catch(handleError);
       }
     }
   }
