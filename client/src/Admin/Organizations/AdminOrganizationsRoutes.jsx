@@ -2,12 +2,12 @@ import { Routes, Route } from 'react-router';
 
 import AdminOrganizationsList from './AdminOrganizationsList';
 import AdminNewOrganization from './AdminNewOrganization';
-import AdminEditOrganization from './AdminEditOrganization';
+import AdminOrganization from './AdminOrganization';
 
 function AdminOrganizationsRoutes () {
   return (
     <Routes>
-      <Route path=':organizationId' element={<AdminEditOrganization />} />
+      <Route path=':organizationId' element={<AdminOrganization />} />
       <Route path='new' element={<AdminNewOrganization />} />
       <Route path='' element={<AdminOrganizationsList />} />
     </Routes>
