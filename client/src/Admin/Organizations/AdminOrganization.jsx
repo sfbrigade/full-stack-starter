@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useParams } from 'react-router';
-import { Button, Container, DataList, Fieldset, Grid, Group, Image, Stack, Title } from '@mantine/core';
+import { Button, Card, Container, DataList, Fieldset, Grid, Group, Image, Stack, Table, Title } from '@mantine/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Head } from '@unhead/react';
 
@@ -35,37 +35,46 @@ function AdminOrganization () {
         <title>{data?.name}</title>
       </Head>
       <Container>
-        <Title mb='md'>{data?.name}</Title>
-        <Grid>
-          <Grid.Col span={{ base: 12, md: 6 }}>
-            <Stack>
+        <Stack>
+          <Title mb='md'>{data?.name}</Title>
+          <Card withBorder>
+            <Card.Section withBorder inheritPadding>
+              <Group my='xs' justify='space-between'>
+                <Title order={3}>Attributes</Title>
+                {!isEditing && <Button onClick={() => setEditing(true)}>Edit</Button>}
+              </Group>
+            </Card.Section>
+            <Card.Section inheritPadding py='md'>
               {!isEditing &&
                 <form>
-                  <Fieldset legend='Attributes'>
-                    <DataList withDivider>
+                  <Fieldset variant='unstyled'>
+                    <DataList>
                       <DataList.Item>
                         <DataList.ItemLabel>Slug</DataList.ItemLabel>
                         <DataList.ItemValue>{data?.slug}</DataList.ItemValue>
                       </DataList.Item>
                       <DataList.Item>
                         <DataList.ItemLabel>Logo</DataList.ItemLabel>
-                        <DataList.ItemValue>{data?.logoUrl && <Image src={data?.logoUrl} />}</DataList.ItemValue>
-                      </DataList.Item>
-                      <DataList.Item>
-                        <DataList.ItemLabel></DataList.ItemLabel>
-                        <DataList.ItemValue>
-                          <Group>
-                            <Button onClick={() => setEditing(true)}>Edit</Button>
-                          </Group>
-                        </DataList.ItemValue>
+                        <DataList.ItemValue maw='200px'>{data?.logoUrl && <Image src={data?.logoUrl} />}</DataList.ItemValue>
                       </DataList.Item>
                     </DataList>
                   </Fieldset>
                 </form>}
               {isEditing && <AdminOrganizationForm data={data} onSubmitMutation={onSubmitMutation} onCancel={() => setEditing(false)} />}
-            </Stack>
-          </Grid.Col>
-        </Grid>
+            </Card.Section>
+          </Card>
+          <Card withBorder>
+            <Card.Section withBorder inheritPadding>
+              <Group my='xs' justify='space-between'>
+                <Title order={3}>Invitations</Title>
+                <Button>Invite</Button>
+              </Group>
+            </Card.Section>
+            <Card.Section>
+              Test
+            </Card.Section>
+          </Card>
+        </Stack>
       </Container>
     </>
   );
