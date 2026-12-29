@@ -4,7 +4,7 @@ import path from 'path';
 import s3 from '#lib/s3.js';
 
 class Base {
-  constructor (fields, data) {
+  constructor (fields, data = {}) {
     if (!data) {
       return null;
     }

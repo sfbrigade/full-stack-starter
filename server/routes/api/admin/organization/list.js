@@ -4,9 +4,9 @@ import * as z from 'zod';
 import Organization from '#models/organization.js';
 
 export default async function (fastify, opts) {
-  fastify.get('/', {
+  fastify.get('/list', {
     schema: {
-      description: 'Returns a paginated list of organizations.',
+      description: 'Returns a paginated list of all Organizations. This is implemented as a direct query, as the Better Auth client only lists Organizations owned by the calling user.',
       querystring: z.object({
         offset: z.coerce.number().optional(),
         limit: z.coerce.number().optional(),

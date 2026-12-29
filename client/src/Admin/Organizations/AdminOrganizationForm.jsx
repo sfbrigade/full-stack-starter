@@ -12,6 +12,7 @@ function AdminOrganizationForm ({ data, onSubmitMutation, onCancel }) {
       slug: data?.slug ?? '',
       logo: data?.logo ?? '',
       logoUrl: data?.logoUrl ?? '',
+      metadata: data?.metadata
     },
     validate: {
       name: isNotEmpty('Name is required.'),
@@ -26,7 +27,10 @@ function AdminOrganizationForm ({ data, onSubmitMutation, onCancel }) {
   }, [data]);
 
   function onSubmit (values) {
-    onSubmitMutation.mutateAsync(values, {
+    onSubmitMutation.mutateAsync({
+      ...values,
+      metadata: values.metadata ?? undefined // Better Auth does not accept null for metadata
+    }, {
       onError: (errors) => form.setErrors(errors)
     });
   }

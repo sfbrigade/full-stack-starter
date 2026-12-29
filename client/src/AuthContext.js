@@ -11,6 +11,13 @@ export const authClient = createAuthClient({
   ]
 });
 
+export const adminClient = createAuthClient({
+  basePath: '/api/admin',
+  plugins: [
+    organizationClient()
+  ]
+});
+
 const { useSession } = authClient;
 
 export const authContext = createContext();

@@ -4,7 +4,7 @@ import { isNotEmpty, useForm } from '@mantine/form';
 import { useMutation } from '@tanstack/react-query';
 import { Head } from '@unhead/react';
 
-import Api from 'src/Api';
+import { adminClient } from 'src/AuthContext';
 import PhotoInput from 'src/Components/PhotoInput';
 
 function AdminNewOrganization () {
@@ -26,7 +26,10 @@ function AdminNewOrganization () {
 
   const onSubmitMutation = useMutation({
     mutationFn: async (values) => {
-      const { data } = await Api.admin.organizations.create(values);
+      const { data, error } = await adminClient.organization.create(values);
+      if (error) {
+        throw error;
+      }
       return data;
     },
     onSuccess: (data) => navigate(`/admin/organizations/${data.id}`),

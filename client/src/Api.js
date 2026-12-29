@@ -74,7 +74,7 @@ const Api = {
     },
   },
   admin: {
-    organizations: {
+    organization: {
       list ({ offset, limit }) {
         const params = {};
         if (offset) {
@@ -83,17 +83,8 @@ const Api = {
         if (limit) {
           params.limit = limit;
         }
-        return instance.get('/api/admin/organizations', { params });
+        return instance.get('/api/admin/organization/list', { params });
       },
-      create (data) {
-        return instance.post('/api/admin/organizations', data).catch(handleError);
-      },
-      get (organizationId) {
-        return instance.get(`/api/admin/organizations/${organizationId}`);
-      },
-      update (organizationId, data) {
-        return instance.patch(`/api/admin/organizations/${organizationId}`, data).catch(handleError);
-      }
     }
   }
 };

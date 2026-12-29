@@ -15,7 +15,7 @@ function AdminOrganizationsList () {
   const { data, isLoading } = useQuery({
     queryKey: ['admin', 'organizations', page],
     queryFn: async () => {
-      const { data, error } = await Api.admin.organizations.list({
+      const { data, error } = await Api.admin.organization.list({
         limit,
         offset: (page - 1) * limit
       });

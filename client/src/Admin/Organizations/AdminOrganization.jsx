@@ -4,7 +4,7 @@ import { Button, Card, Container, DataList, Fieldset, Grid, Group, Image, Stack,
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Head } from '@unhead/react';
 
-import Api from 'src/Api';
+import { adminClient } from 'src/AuthContext';
 import AdminOrganizationForm from './AdminOrganizationForm';
 
 function AdminOrganization () {
@@ -15,12 +15,24 @@ function AdminOrganization () {
 
   const { data } = useQuery({
     queryKey: ['admin', 'organization', organizationId],
-    queryFn: async () => (await Api.admin.organizations.get(organizationId)).data,
+    queryFn: async () => {
+      const { data, error } = await adminClient.organization.getOrganization({ query: { organizationId } });
+      if (error) {
+        throw error;
+      }
+      return data;
+    }
   });
 
   const onSubmitMutation = useMutation({
     mutationFn: async (values) => {
-      const { data } = await Api.admin.organizations.update(organizationId, values);
+      const { data, error } = await adminClient.organization.update({
+        organizationId,
+        data: values
+      });
+      if (error) {
+        throw error;
+      }
       return data;
     },
     onSuccess: (data) => {
