@@ -18,7 +18,6 @@ export default async function (fastify) {
         reply.status(StatusCodes.NOT_FOUND);
         return reply.send(null);
       }
-      console.log('!!! here', request.method);
 
       // Construct request URL
       const url = new URL(request.url, `http://${request.headers.host}`);

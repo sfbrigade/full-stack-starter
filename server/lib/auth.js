@@ -4,6 +4,7 @@ import { createAuthMiddleware, getSessionFromCtx, isAPIError } from 'better-auth
 import { admin, customSession, openAPI, organization } from 'better-auth/plugins';
 import Fastify from 'fastify';
 
+import mailer from '#lib/mailer.js';
 import { prisma } from '#prisma/client.js';
 import { User } from '#models/user.js';
 
@@ -178,9 +179,20 @@ export function createAuth (prisma, basePath) {
             modelName: 'Session'
           },
         },
-        allowUserToCreateOrganization: async (data) => {
+        cancelPendingInvitationsOnReInvite: true,
+        async allowUserToCreateOrganization (data) {
           const user = new User(data);
           return user.isAdmin;
+        },
+        async sendInvitationEmail (data) {
+          mailer.send({
+            to: data.email,
+            template: 'OrganizationInvitation',
+            props: {
+              organizationName: data.organization.name,
+              url: `${process.env.BASE_URL}/invitations/${data.id}`,
+            }
+          });
         }
       })
     ]
