@@ -46,6 +46,7 @@ function calculateLastPage (response, page) {
   return newLastPage;
 }
 
+// eslint-disable-next-line no-unused-vars
 function handleError (error) {
   const errors = {};
   if (error.response?.status === StatusCodes.UNPROCESSABLE_ENTITY) {
