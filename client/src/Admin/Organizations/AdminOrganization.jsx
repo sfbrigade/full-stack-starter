@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams } from 'react-router';
+import { useParams, Link } from 'react-router';
 import { Button, Card, Container, DataList, Fieldset, Grid, Group, Image, Stack, Table, Title } from '@mantine/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Head } from '@unhead/react';
@@ -79,7 +79,7 @@ function AdminOrganization () {
             <Card.Section withBorder inheritPadding>
               <Group my='xs' justify='space-between'>
                 <Title order={3}>Invitations</Title>
-                <Button>Invite</Button>
+                <Button component={Link} to='invite'>Invite</Button>
               </Group>
             </Card.Section>
             <Card.Section>
