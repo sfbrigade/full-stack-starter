@@ -19,6 +19,7 @@ import Login from './Login';
 import PasswordsRoutes from './Passwords/PasswordsRoutes';
 import VerifyEmail from './VerifyEmail';
 import Register from './Register';
+import InvitationsRoutes from './Invitations/InvitationsRoutes';
 import UsersRoutes from './Users/UsersRoutes';
 
 const AdminRoutes = lazy(() => import('./Admin/AdminRoutes'));
@@ -57,6 +58,7 @@ function App () {
                           <Route path='/login' element={<Login />} />
                           <Route path='/passwords/*' element={<PasswordsRoutes />} />
                           <Route path='/verify-email/:token' element={<VerifyEmail />} />
+                          <Route path='/invitations/*' element={<InvitationsRoutes />} />
                           {staticContext?.env?.VITE_FEATURE_REGISTRATION === 'true' && <Route path='/register' element={<Register />} />}
                           <Route path='/account/*' element={<UsersRoutes />} />
                           <Route

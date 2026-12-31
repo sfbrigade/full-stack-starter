@@ -180,6 +180,7 @@ export function createAuth (prisma, basePath) {
           },
         },
         cancelPendingInvitationsOnReInvite: true,
+        requireEmailVerificationOnInvitation: false,
         async allowUserToCreateOrganization (data) {
           const user = new User(data);
           return user.isAdmin;

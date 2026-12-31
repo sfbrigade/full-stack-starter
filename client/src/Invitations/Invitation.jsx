@@ -1,0 +1,94 @@
+import { Button, Container, Group, Stack, Text, Title } from '@mantine/core';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { Head } from '@unhead/react';
+import { Link, useParams } from 'react-router';
+
+import { authClient, useAuthContext } from 'src/AuthContext';
+import RegistrationForm from 'src/RegistrationForm';
+import { useStaticContext } from 'src/StaticContext';
+
+function Invitation () {
+  const { invitationId } = useParams();
+  const { user } = useAuthContext();
+  const { env } = useStaticContext();
+
+  const { data } = useQuery({
+    queryKey: ['invitations', invitationId],
+    queryFn: async () => {
+      const { data, error } = await authClient.organization.getInvitation({
+        query: {
+          id: invitationId
+        }
+      });
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user
+  });
+
+  const onSubmitMutation = useMutation({
+    mutationFn: async (values) => {
+      const { data, error } = await authClient.signUp.email(values);
+      if (error) {
+        throw error;
+      }
+      return data;
+    }
+  });
+
+  const onAcceptMutation = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await authClient.organization.acceptInvitation({
+        invitationId
+      });
+      if (error) {
+        throw error;
+      }
+      return data;
+    }
+  });
+
+  const onDeclineMutation = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await authClient.organization.rejectInvitation({
+        invitationId
+      });
+      if (error) {
+        throw error;
+      }
+      return data;
+    }
+  });
+
+  return (
+    <>
+      <Head>
+        <title>You&apos;re invited</title>
+      </Head>
+      <Container>
+        <Title mb='md'>You&apos;re invited</Title>
+        {!user && (
+          <Stack>
+            <Text>Register or <Link to={`/login?from=/invitations/${invitationId}`}>log in</Link> to an account to view this invitation. Use the same email address that you received the invitation with.</Text>
+            <RegistrationForm onSubmitMutation={onSubmitMutation} />
+          </Stack>
+        )}
+        {user && (
+          <Stack>
+            <Text>You&apos;ve been invited to join <b>{data?.organizationName}</b> on <b>{env.VITE_SITE_TITLE}</b>.</Text>
+            <form>
+              <fieldset disabled={onAcceptMutation.isLoading || onDeclineMutation.isLoading}>
+                <Group>
+                  <Button type='button' onClick={onAcceptMutation.mutateAsync}>Accept</Button>
+                  <Button type='button' variant='light' onClick={onDeclineMutation.mutateAsync}>Decline</Button>
+                </Group>
+              </fieldset>
+            </form>
+          </Stack>
+        )}
+      </Container>
+    </>
+  );
+}
+
+export default Invitation;

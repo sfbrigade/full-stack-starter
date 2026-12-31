@@ -10,7 +10,7 @@ export default async function (fastify) {
     method: ['GET', 'POST'],
     url: '/*',
     schema: {
-      description: 'Wrapper for Better Auth Organization endpoints, to create the equivalent of a site-wide admin API for Organizations. This is done by wrapping all calls in a transaction, and adding the calling admin as an owner of the organization before the call, then removing the ownership after.'
+      description: 'Wrapper for Better Auth Organization endpoints, to create the equivalent of a site-wide admin API for Organizations. This is done by wrapping all calls in a transaction, and adding the calling admin as an owner of the organization before the call.'
     },
     onRequest: fastify.requireAdmin,
     async handler (request, reply) {
@@ -53,31 +53,25 @@ export default async function (fastify) {
         } else if (request.params['*'] === 'organization/get-organization') {
           org = new Organization(tx.organization.findUnique({ where: { id: organizationId } }));
         }
-        try {
-          response = await auth.handler(req);
-          if (request.params['*'] === 'organization/create' ||
-            request.params['*'] === 'organization/get-organization') {
-            data = response.body ? await response.json() : null;
-            if (data) {
-              if (!organizationId) {
-                ({ id: organizationId } = data);
-              }
-              if (request.method === 'GET') {
-                org = new Organization(data);
-              } else if (request.method === 'POST') {
-                org.update(omit(data, ['logo']));
-                const handler = org.setAsset('logo', data['logo']);
-                await handler?.();
-              }
-              data = JSON.stringify(org.toJSON());
+        response = await auth.handler(req);
+        if (request.params['*'] === 'organization/create' ||
+          request.params['*'] === 'organization/get-organization') {
+          data = response.body ? await response.json() : null;
+          if (data) {
+            if (!organizationId) {
+              ({ id: organizationId } = data);
             }
-          } else {
-            data = response.body ? await response.text() : null;
+            if (request.method === 'GET') {
+              org = new Organization(data);
+            } else if (request.method === 'POST') {
+              org.update(omit(data, ['logo']));
+              const handler = org.setAsset('logo', data['logo']);
+              await handler?.();
+            }
+            data = JSON.stringify(org.toJSON());
           }
-        } finally {
-          if (organizationId) {
-            await tx.organization.removeOwner({ organizationId, userId: request.user.id });
-          }
+        } else {
+          data = response.body ? await response.text() : null;
         }
       });
 
