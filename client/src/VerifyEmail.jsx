@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Container, Title } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import { useMutation } from '@tanstack/react-query';
 import { Head } from '@unhead/react';
 
@@ -26,11 +27,11 @@ function VerifyEmail () {
       return data;
     },
     onSuccess: () => {
-      if (authContext.user) {
-        navigate('/account', { state: { flash: 'Your email address has been verified.' } });
-      } else {
-        navigate('/login', { state: { flash: 'Your email address has been verified.' } });
-      }
+      notifications.show({
+        title: 'Verify your email address',
+        message: 'Your email address has been verified.'
+      });
+      navigate(authContext.user ? '/account' : '/login');
     },
     onError: (error) => {
       if (error.code === 'INVALID_USER') {

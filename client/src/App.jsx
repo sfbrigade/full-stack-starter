@@ -1,9 +1,11 @@
 import { Suspense, lazy } from 'react';
 import { Routes, Route } from 'react-router';
 import '@mantine/core/styles.css';
+import '@mantine/notifications/styles.css';
 import { AppShell, Container, Loader, MantineProvider } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { ModalsProvider } from '@mantine/modals';
+import { Notifications } from '@mantine/notifications';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useHead } from '@unhead/react';
 
@@ -36,6 +38,7 @@ function App () {
   return (
     <QueryClientProvider client={queryClient}>
       <MantineProvider theme={AppTheme}>
+        <Notifications position='top-center' />
         <ModalsProvider>
           <AuthContextProvider>
             <AppShell

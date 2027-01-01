@@ -1,6 +1,7 @@
 import { useNavigate, useParams } from 'react-router';
 import { Box, Button, Container, Fieldset, Group, Stack, TextInput, Title } from '@mantine/core';
 import { hasLength, useForm } from '@mantine/form';
+import { notifications } from '@mantine/notifications';
 import { useMutation } from '@tanstack/react-query';
 import { Head } from '@unhead/react';
 
@@ -30,7 +31,13 @@ function ResetPassword () {
       }
       return data;
     },
-    onSuccess: () => navigate('/login', { state: { flash: 'Your new password has been saved.' } }),
+    onSuccess: () => {
+      notifications.show({
+        title: 'Reset your password',
+        message: 'Your new password has been saved.'
+      });
+      navigate('/login');
+    },
     onError: (error) => form.setErrors({
       password: error.message
     }),

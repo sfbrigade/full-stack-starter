@@ -66,7 +66,6 @@ function Login () {
         <form onSubmit={form.onSubmit(onSubmitMutation.mutateAsync)}>
           <Fieldset disabled={onSubmitMutation.isPending} variant='unstyled'>
             <Stack w={{ base: '100%', xs: 320 }}>
-              {location.state?.flash && <Alert>{location.state?.flash}</Alert>}
               {form.errors._form && <Alert color='red'>{form.errors._form}</Alert>}
               <TextInput
                 {...form.getInputProps('email')}

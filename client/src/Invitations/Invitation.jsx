@@ -1,13 +1,15 @@
-import { Button, Container, Group, Stack, Text, Title } from '@mantine/core';
+import { Button, Container, Fieldset, Group, Stack, Text, Title } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Head } from '@unhead/react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 
 import { authClient, useAuthContext } from 'src/AuthContext';
 import RegistrationForm from 'src/RegistrationForm';
 import { useStaticContext } from 'src/StaticContext';
 
 function Invitation () {
+  const navigate = useNavigate();
   const { invitationId } = useParams();
   const { user } = useAuthContext();
   const { env } = useStaticContext();
@@ -45,7 +47,16 @@ function Invitation () {
         throw error;
       }
       return data;
-    }
+    },
+    onSuccess: async ({ invitation }) => {
+      const { organizationId } = invitation;
+      const { data } = await authClient.organization.setActive({ organizationId });
+      notifications.show({
+        title: 'Invitation accepted!',
+        message: `You are now a member of ${data?.name}.`
+      });
+      navigate('/');
+    },
   });
 
   const onDeclineMutation = useMutation({
@@ -77,12 +88,12 @@ function Invitation () {
           <Stack>
             <Text>You&apos;ve been invited to join <b>{data?.organizationName}</b> on <b>{env.VITE_SITE_TITLE}</b>.</Text>
             <form>
-              <fieldset disabled={onAcceptMutation.isLoading || onDeclineMutation.isLoading}>
+              <Fieldset variant='unstyled' disabled={onAcceptMutation.isLoading || onDeclineMutation.isLoading}>
                 <Group>
                   <Button type='button' onClick={onAcceptMutation.mutateAsync}>Accept</Button>
                   <Button type='button' variant='light' onClick={onDeclineMutation.mutateAsync}>Decline</Button>
                 </Group>
-              </fieldset>
+              </Fieldset>
             </form>
           </Stack>
         )}

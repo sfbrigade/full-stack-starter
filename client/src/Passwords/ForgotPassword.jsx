@@ -1,6 +1,7 @@
 import { useNavigate, Link } from 'react-router';
 import { Alert, Box, Button, Container, Fieldset, Group, Stack, TextInput, Title } from '@mantine/core';
 import { isEmail, useForm } from '@mantine/form';
+import { notifications } from '@mantine/notifications';
 import { useMutation } from '@tanstack/react-query';
 import { Head } from '@unhead/react';
 
@@ -28,7 +29,13 @@ function ForgotPassword () {
       }
       return data;
     },
-    onSuccess: () => navigate('/login', { state: { flash: 'Please check your email in a few minutes for a reset password link.' } }),
+    onSuccess: () => {
+      notifications.show({
+        title: 'Forgot your password?',
+        message: 'Please check your email in a few minutes for a reset password link.'
+      });
+      navigate('/login');
+    },
     onError: (error) => form.setErrors({
       email: error.message
     }),
