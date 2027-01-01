@@ -5,6 +5,7 @@ import { Head } from '@unhead/react';
 
 import { adminClient } from 'src/AuthContext';
 import AdminOrganizationInvitations from './AdminOrganizationInvitations';
+import AdminOrganizationMembers from './AdminOrganizationMembers';
 
 function AdminOrganization () {
   const { organizationId } = useParams();
@@ -57,6 +58,16 @@ function AdminOrganization () {
             </Card.Section>
             <Card.Section inheritPadding>
               <AdminOrganizationInvitations organizationId={organizationId} />
+            </Card.Section>
+          </Card>
+          <Card withBorder>
+            <Card.Section withBorder inheritPadding>
+              <Group my='xs' justify='space-between'>
+                <Title order={3}>Members</Title>
+              </Group>
+            </Card.Section>
+            <Card.Section inheritPadding>
+              <AdminOrganizationMembers organizationId={organizationId} />
             </Card.Section>
           </Card>
         </Stack>
