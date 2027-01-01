@@ -1,4 +1,4 @@
-import { Button, Container, Fieldset, Group, Stack, Text, Title } from '@mantine/core';
+import { Button, Card, Container, Fieldset, Group, Stack, Text, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Head } from '@unhead/react';
@@ -14,7 +14,7 @@ function Invitation () {
   const { user } = useAuthContext();
   const { env } = useStaticContext();
 
-  const { data } = useQuery({
+  const { data, error } = useQuery({
     queryKey: ['invitations', invitationId],
     queryFn: async () => {
       const { data, error } = await authClient.organization.getInvitation({
@@ -25,7 +25,8 @@ function Invitation () {
       if (error) throw error;
       return data;
     },
-    enabled: !!user
+    enabled: !!user,
+    retry: false
   });
 
   const onSubmitMutation = useMutation({
@@ -80,25 +81,48 @@ function Invitation () {
         <title>You&apos;re invited</title>
       </Head>
       <Container>
-        <Title mb='md'>You&apos;re invited</Title>
         {!user && (
-          <Stack>
-            <Text>Register or <Link to={`/login?from=/invitations/${invitationId}`}>log in</Link> to an account to view this invitation. Use the same email address that you received the invitation with.</Text>
-            <RegistrationForm onSubmitMutation={onSubmitMutation} />
-          </Stack>
+          <Card withBorder maw='500px' mx='auto'>
+            <Card.Section inheritPadding withBorder py='sm'>
+              <Title order={3} ta='center'>You&apos;re invited</Title>
+            </Card.Section>
+            <Card.Section inheritPadding withBorder py='sm'>
+              <Stack>
+                <Text>Register below or <Link to={`/login?from=/invitations/${invitationId}`}>log in</Link> to an account to view this invitation. <b>Important:</b> You must use the same email address that you received the invitation with.</Text>
+                <RegistrationForm onSubmitMutation={onSubmitMutation} />
+              </Stack>
+            </Card.Section>
+          </Card>
         )}
-        {user && (
-          <Stack>
-            <Text>You&apos;ve been invited to join <b>{data?.organizationName}</b> on <b>{env.VITE_SITE_TITLE}</b>.</Text>
-            <form>
-              <Fieldset variant='unstyled' disabled={onAcceptMutation.isLoading || onDeclineMutation.isLoading}>
-                <Group>
-                  <Button type='button' onClick={onAcceptMutation.mutateAsync}>Accept</Button>
-                  <Button type='button' variant='light' onClick={onDeclineMutation.mutateAsync}>Decline</Button>
-                </Group>
-              </Fieldset>
-            </form>
-          </Stack>
+        {user && !error && (
+          <Card withBorder maw='500px' mx='auto'>
+            <Card.Section inheritPadding withBorder py='sm'>
+              <Title order={3} ta='center'>You&apos;re invited</Title>
+            </Card.Section>
+            <Card.Section inheritPadding withBorder py='sm'>
+              <Stack>
+                <Text>You&apos;ve been invited to join <b>{data?.organizationName}</b> on <b>{env.VITE_SITE_TITLE}</b>.</Text>
+                <form>
+                  <Fieldset variant='unstyled' disabled={onAcceptMutation.isLoading || onDeclineMutation.isLoading}>
+                    <Group>
+                      <Button type='button' onClick={onAcceptMutation.mutateAsync}>Accept</Button>
+                      <Button type='button' variant='light' onClick={onDeclineMutation.mutateAsync}>Decline</Button>
+                    </Group>
+                  </Fieldset>
+                </form>
+              </Stack>
+            </Card.Section>
+          </Card>
+        )}
+        {user && error && (
+          <Card withBorder maw='500px' mx='auto'>
+            <Card.Section inheritPadding withBorder py='sm'>
+              <Title order={3} ta='center'>{error.message}</Title>
+            </Card.Section>
+            <Card.Section inheritPadding withBorder py='sm'>
+              <Text><b>Important:</b> Invitations can only be accepted by accounts registered to the same email address.</Text>
+            </Card.Section>
+          </Card>
         )}
       </Container>
     </>
