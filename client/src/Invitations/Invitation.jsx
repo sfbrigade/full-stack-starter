@@ -40,9 +40,7 @@ function Invitation () {
 
   const onAcceptMutation = useMutation({
     mutationFn: async () => {
-      const { data, error } = await authClient.organization.acceptInvitation({
-        invitationId
-      });
+      const { data, error } = await authClient.organization.acceptInvitation({ invitationId });
       if (error) {
         throw error;
       }
@@ -61,13 +59,18 @@ function Invitation () {
 
   const onDeclineMutation = useMutation({
     mutationFn: async () => {
-      const { data, error } = await authClient.organization.rejectInvitation({
-        invitationId
-      });
+      const { data, error } = await authClient.organization.rejectInvitation({ invitationId });
       if (error) {
         throw error;
       }
       return data;
+    },
+    onSuccess: () => {
+      notifications.show({
+        title: 'Invitation declined',
+        message: 'You have declined the invitation.'
+      });
+      navigate('/');
     }
   });
 
